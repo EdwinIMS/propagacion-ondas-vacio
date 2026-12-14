@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: propagacion-ondas-vacio
+    runtime: static
+    buildCommand: echo "Pagina estatica: no requiere compilacion"
+    staticPublishPath: .

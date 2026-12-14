@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Propagación de ondas en el vacío</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060b16; --bg2:#0a1222; --panel:#0d1729; --panel2:#101d33;
+  --line:#1f3153; --line-soft:#182842;
+  --text:#e8f0fd; --muted:#a3b6d4; --faint:#7288ab;
+  --e:#22d3ee; --e-dim:rgba(34,211,238,.14);
+  --h:#f472b6; --h-dim:rgba(244,114,182,.13);
+  --s:#a3e635; --amber:#fbbf24; --ok:#34d399; --bad:#fb7185;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:
+    radial-gradient(1100px 520px at 85% -120px, rgba(34,211,238,.13), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(244,114,182,.08), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16.5px;line-height:1.62;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--e);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.math{font-family:"IBM Plex Serif",Georgia,serif;font-style:italic}
+.math b{font-style:normal}
+sub,sup{font-size:.68em;line-height:0}
+
+/* ---------- navegación ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(6,11,22,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-soft);
+}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding-top:8px;padding-bottom:8px}
+nav a{
+  color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500;
+  padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;
+}
+nav a:hover{color:var(--text);background:var(--panel2)}
+nav .brand{color:var(--text);font-weight:700;margin-right:auto;padding-left:2px;gap:.32em}
+@media(max-width:640px){
+  nav a{padding:6px 8px;font-size:.88rem}
+  nav .brand{margin-right:6px}
+}
+nav .brand span{color:var(--e)}
+
+/* ---------- héroe ---------- */
+header{padding:52px 0 8px}
+.eyebrow{color:var(--e);font-family:"IBM Plex Mono",monospace;font-size:.85rem;letter-spacing:.04em;margin:0 0 10px}
+h1{font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.12;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+h1 .cian{color:var(--e)} h1 .rosa{color:var(--h)}
+.lede{color:var(--muted);font-size:1.13rem;max-width:46em;margin:0 0 26px}
+.lede strong{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 8px}
+.stat{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px 16px}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:1.22rem;font-weight:600;color:var(--text)}
+.stat .v small{font-size:.8rem;color:var(--muted)}
+.stat .k{color:var(--faint);font-size:.85rem;margin-top:2px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- secciones ---------- */
+section{padding:44px 0 6px;scroll-margin-top:70px}
+h2{font-size:1.65rem;margin:0 0 8px;font-weight:700}
+h3{font-size:1.15rem;margin:26px 0 8px;font-weight:600}
+.sub{color:var(--muted);max-width:48em;margin:0 0 20px}
+p{max-width:52em}
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.93rem;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.sw-e{background:var(--e)} .sw-h{background:var(--h)} .sw-s{background:var(--s)}
+
+/* ---------- simulador ---------- */
+.sim-shell{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px}
+.sim-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--line-soft);border-radius:999px;padding:3px}
+.tabs button{background:transparent;border:0;color:var(--muted);padding:8px 18px;border-radius:999px;font-weight:600;min-height:38px}
+.tabs button[aria-pressed="true"]{background:var(--e-dim);color:var(--e)}
+.playbtn{background:var(--e);color:#04222b;border:0;font-weight:700;padding:9px 20px;border-radius:999px;min-height:42px}
+.playbtn:hover{filter:brightness(1.1)}
+canvas.stage{width:100%;height:420px;display:block;background:
+  radial-gradient(700px 300px at 50% 45%, rgba(34,211,238,.06), transparent 65%), #081020;
+  border:1px solid var(--line-soft);border-radius:14px}
+@media(max-width:640px){
+  canvas.stage{height:320px}
+  .tabs button{padding:8px 12px;font-size:.92rem;white-space:nowrap}
+  .sim-shell{padding:14px}
+}
+.sim-note{color:var(--faint);font-size:.88rem;margin:10px 2px 0}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 22px;margin-top:18px}
+@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.ctl label,.ctl .lab{display:block;font-size:.88rem;font-weight:600;color:var(--muted);margin-bottom:7px}
+.ctl .val{font-family:"IBM Plex Mono",monospace;color:var(--text);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--e);height:36px;margin:0}
+select,input[type=number],input[type=text]{
+  width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;min-height:44px;color:var(--text);
+}
+.presets{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:8px 13px;font-size:.88rem;font-weight:500;min-height:38px}
+.chip:hover{color:var(--text);border-color:var(--e)}
+.chip[aria-pressed="true"]{background:var(--e-dim);color:var(--e);border-color:var(--e)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;border:0;color:var(--muted);border-radius:9px;padding:9px 6px;font-weight:600;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.toggles label{display:inline-flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line-soft);
+  border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:.92rem;font-weight:500;color:var(--muted)}
+.toggles input{width:18px;height:18px;accent-color:var(--e);margin:0}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+@media(max-width:900px){.readouts{grid-template-columns:repeat(2,1fr)}}
+.ro{background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:11px 14px}
+.ro .k{font-size:.8rem;color:var(--faint);font-family:"IBM Plex Mono",monospace}
+.ro .v{font-family:"IBM Plex Mono",monospace;font-size:1.06rem;font-weight:600;margin-top:1px;word-break:break-word}
+.ro.hl-e{border-color:rgba(34,211,238,.45)} .ro.hl-h{border-color:rgba(244,114,182,.45)}
+.ro.hl-s{border-color:rgba(163,230,53,.4)}
+
+/* ---------- teoría ---------- */
+.eq{background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;
+  padding:16px 18px;font-family:"IBM Plex Serif",Georgia,serif;font-size:1.16rem;
+  text-align:center;margin:14px 0;overflow-x:auto}
+.eq .note{display:block;font-family:"IBM Plex Sans",sans-serif;font-size:.86rem;color:var(--faint);margin-top:7px}
+.maxwell{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+@media(max-width:700px){.maxwell{grid-template-columns:1fr}}
+.mw{background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:15px 17px}
+.mw .f{font-family:"IBM Plex Serif",Georgia,serif;font-size:1.14rem}
+.mw .name{font-weight:700;font-size:.95rem;margin-bottom:4px}
+.mw p{color:var(--muted);font-size:.94rem;margin:7px 0 0}
+.steps{counter-reset:paso;list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.steps li{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px 14px 58px;position:relative}
+.steps li::before{counter-increment:paso;content:counter(paso);position:absolute;left:15px;top:14px;
+  width:29px;height:29px;border-radius:50%;background:var(--e-dim);color:var(--e);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;display:flex;align-items:center;justify-content:center}
+.steps p{margin:4px 0 0;color:var(--muted);font-size:.96rem}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;font-size:.97rem}
+th,td{border:1px solid var(--line-soft);padding:11px 14px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:700}
+td .math{font-size:1.05rem;white-space:normal}
+td.dim{color:var(--muted)}
+.props{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+@media(max-width:760px){.props{grid-template-columns:1fr}}
+.prop{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:15px 17px}
+.prop b{display:block;margin-bottom:4px}
+.prop p{color:var(--muted);font-size:.95rem;margin:0}
+.errors{list-style:none;padding:0;margin:14px 0;display:grid;gap:9px}
+.errors li{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.28);
+  border-radius:12px;padding:12px 16px;font-size:.97rem}
+.errors li b{color:var(--amber)}
+
+/* ---------- espectro ---------- */
+.spectrum-bar{position:relative;height:52px;border-radius:12px;margin:18px 0 6px;
+  background:linear-gradient(90deg,#7c2d12,#b45309 14%,#dc2626 30%,#f59e0b 40%,#22c55e 46%,#3b82f6 52%,#8b5cf6 60%,#312e81 78%,#0f172a);
+  border:1px solid var(--line)}
+.spectrum-marker{position:absolute;top:-7px;width:4px;height:64px;background:#fff;border-radius:2px;
+  box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 14px rgba(255,255,255,.7);transform:translateX(-2px);transition:left .35s ease}
+.spectrum-scale{display:flex;justify-content:space-between;color:var(--faint);font-size:.8rem;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+.bands{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:900px){.bands{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.bands{grid-template-columns:repeat(2,1fr)}}
+.band{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 10px;
+  text-align:left;color:var(--text);min-height:64px}
+.band .bn{font-weight:700;font-size:.94rem;display:block}
+.band .bf{color:var(--faint);font-size:.8rem;font-family:"IBM Plex Mono",monospace;display:block;margin-top:2px}
+.band:hover{border-color:var(--e)}
+.band[aria-pressed="true"]{border-color:var(--e);background:var(--e-dim)}
+.band-info{margin-top:14px;background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px}
+.band-info p{margin:6px 0 0;color:var(--muted)}
+
+/* ---------- calculadora ---------- */
+.calc-grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.calc-grid{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.9rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.frow{display:grid;grid-template-columns:1fr 118px;gap:8px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:600;
+  border-radius:10px;padding:11px 16px;min-height:46px;width:100%}
+.btn:hover{border-color:var(--e)}
+.btn.primary{background:var(--e);color:#04222b;border-color:var(--e)}
+.btn + .btn{margin-top:9px}
+.result-steps{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.result-steps li{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;
+  padding:10px 2px;border-bottom:1px solid var(--line-soft)}
+.result-steps li:last-child{border-bottom:0}
+.result-steps .what{color:var(--muted)}
+.result-steps .how{font-family:"IBM Plex Mono",monospace;font-size:.9rem;color:var(--faint)}
+.result-steps .res{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.expr{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-top:14px;
+  font-family:"IBM Plex Serif",Georgia,serif;font-size:1.12rem;line-height:1.9;overflow-x:auto}
+.expr .tag{font-family:"IBM Plex Sans",sans-serif;font-size:.82rem;color:var(--faint);display:block;line-height:1.4}
+
+/* ---------- quiz ---------- */
+.quiz-q{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.quiz-q .qn{font-family:"IBM Plex Mono",monospace;color:var(--faint);font-size:.83rem}
+.quiz-q h3{margin:4px 0 13px;font-size:1.05rem}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg2);border:1px solid var(--line-soft);border-radius:11px;
+  padding:12px 15px;min-height:48px;color:var(--text);font-size:.98rem}
+.opt:hover:not(:disabled){border-color:var(--e)}
+.opt:disabled{cursor:default;opacity:.92}
+.opt.correct{border-color:var(--ok);background:rgba(52,211,153,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.11)}
+.feedback{display:none;margin-top:12px;border-radius:11px;padding:12px 15px;font-size:.95rem}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4)}
+.feedback.no{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4)}
+.scorebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.scorebar .big{font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:600}
+.scorebar .btn{width:auto}
+
+/* ---------- formulario / pie ---------- */
+.formula-sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.formula-sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px}
+@media(max-width:700px){.formula-sheet .cols{grid-template-columns:1fr}}
+.formula-sheet .frow2{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.formula-sheet .frow2 .math{font-size:1.06rem}
+.formula-sheet .frow2 span:last-child{color:var(--faint);font-size:.87rem;text-align:right}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sheet-actions .btn{width:auto;flex:1;min-width:210px}
+footer{padding:44px 0 56px;color:var(--faint);font-size:.92rem;border-top:1px solid var(--line-soft);margin-top:52px}
+footer p{margin:0}
+
+@media print{
+  body{background:#fff;color:#111;font-size:12pt}
+  nav,.sim-shell,.sheet-actions,.scorebar,footer .no-print{display:none!important}
+  section{padding:14px 0}
+  .card,.formula-sheet,.prop,.mw,.steps li{background:#fff;border-color:#bbb;color:#111}
+  .sub,.prop p,.mw p,.steps p,td.dim{color:#333}
+  th{background:#eee} th,td{border-color:#bbb}
+  h1 .cian,h1 .rosa,.eyebrow{color:#111}
+  .stat{background:#fff;border-color:#bbb}
+  .stat .v{color:#111}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Ondas en el <span>vacío</span></a>
+    <a href="#simulador">Simulador</a>
+    <a href="#teoria">Teoría</a>
+    <a href="#espectro">Espectro</a>
+    <a href="#calculadora">Calculadora</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#formulario">Formulario</a>
+  </div>
+</nav>
+
+<div class="wrap" id="inicio">
+<header>
+  <p class="eyebrow">TEORÍA DE CAMPOS ELECTROMAGNÉTICOS · ONDA PLANA EN EL ESPACIO LIBRE</p>
+  <h1>La luz se sostiene <span class="cian">sola</span>: propagación de ondas en el <span class="rosa">vacío</span></h1>
+  <p class="lede">Una onda electromagnética no necesita aire, agua ni ningún medio material para viajar. Un <strong>campo eléctrico variable crea un campo magnético variable</strong>, y ese campo magnético variable vuelve a crear campo eléctrico. Esa cadena se autosostiene y avanza por el vacío a la velocidad de la luz, <strong>c</strong>. Aquí lo ves en movimiento, lo calculas paso a paso y lo practicas.</p>
+  <div class="stats">
+    <div class="stat"><div class="v">2.998×10⁸ <small>m/s</small></div><div class="k">velocidad en el vacío, c</div></div>
+    <div class="stat"><div class="v">376.73 <small>Ω</small></div><div class="k">impedancia intrínseca, η₀</div></div>
+    <div class="stat"><div class="v">E ⊥ H ⊥ k</div><div class="k">onda transversal (TEM)</div></div>
+    <div class="stat"><div class="v">α = 0</div><div class="k">sin atenuación en el vacío</div></div>
+  </div>
+</header>
+
+<!-- ================= SIMULADOR ================= -->
+<section id="simulador">
+  <h2>Simulador de onda plana</h2>
+  <p class="sub">La onda viaja sobre el eje <span class="math">z</span>. El campo eléctrico <span class="math" style="color:var(--e)"><b>E</b></span> oscila en un plano, el campo magnético <span class="math" style="color:var(--h)"><b>H</b></span> en el plano perpendicular, y ambos llegan a su máximo <em>al mismo tiempo</em>: están en fase. Cambia la frecuencia, la polarización y la dirección, y observa qué pasa.</p>
+
+  <div class="sim-shell">
+    <div class="sim-top">
+      <div class="tabs" role="group" aria-label="Tipo de vista">
+        <button id="tab3d" aria-pressed="true">Vista 3D</button>
+        <button id="tab2d" aria-pressed="false">Vista 2D: campos vs z</button>
+      </div>
+      <button class="playbtn" id="playBtn" aria-pressed="true">⏸ Pausar</button>
+    </div>
+
+    <canvas class="stage" id="stage" role="img" aria-label="Animación de una onda electromagnética plana: vectores de campo eléctrico en cian y campo magnético en rosa, perpendiculares entre sí, avanzando sobre el eje z"></canvas>
+
+    <p class="sim-note" id="simNote">Animación ralentizada y con la longitud de onda escalada para poder verla: la onda real viaja a c = 2.998×10⁸ m/s. La amplitud de <b>H</b> se dibuja a escala visual (sus unidades, A/m, no son comparables con los V/m de <b>E</b>).</p>
+
+    <div class="legend" style="margin-top:12px" aria-hidden="true">
+      <span><i class="sw-e"></i>Campo eléctrico E</span>
+      <span><i class="sw-h"></i>Campo magnético H (y B = μ₀H)</span>
+      <span><i class="sw-s"></i>Vector de Poynting S = E × H</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctl">
+        <label for="freqRange">Frecuencia f: <span class="val" id="freqVal">100 MHz</span></label>
+        <input type="range" id="freqRange" min="6" max="19" step="0.01" value="8" aria-describedby="freqVal">
+        <div class="presets" id="presets" role="group" aria-label="Frecuencias típicas">
+          <button class="chip" data-f="1e8" aria-pressed="true">Radio FM · 100 MHz</button>
+          <button class="chip" data-f="2.45e9" aria-pressed="false">Wi-Fi · 2.45 GHz</button>
+          <button class="chip" data-f="3e13" aria-pressed="false">Infrarrojo · 30 THz</button>
+          <button class="chip" data-f="5e14" aria-pressed="false">Luz visible · 500 THz</button>
+          <button class="chip" data-f="3e17" aria-pressed="false">Rayos X · 300 PHz</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <label for="ampRange">Amplitud E₀: <span class="val" id="ampVal">6.0 V/m</span></label>
+        <input type="range" id="ampRange" min="0.5" max="12" step="0.1" value="6">
+        <label for="speedRange" style="margin-top:8px">Velocidad de la animación: <span class="val" id="speedVal">1.0×</span></label>
+        <input type="range" id="speedRange" min="0.1" max="2.5" step="0.1" value="1">
+      </div>
+
+      <div class="ctl">
+        <span class="lab" id="dirLab">Dirección de propagación</span>
+        <div class="seg" role="group" aria-labelledby="dirLab">
+          <button id="dirPlus" aria-pressed="true">+z →</button>
+          <button id="dirMinus" aria-pressed="false">← −z</button>
+        </div>
+        <label for="polSelect" style="margin-top:14px">Polarización</label>
+        <select id="polSelect">
+          <option value="x" selected>Lineal en x (E oscila en x)</option>
+          <option value="y">Lineal en y (E oscila en y)</option>
+          <option value="circp">Circular: E_y adelantada 90°</option>
+          <option value="circm">Circular: E_y retrasada 90°</option>
+        </select>
+      </div>
+
+      <div class="ctl">
+        <span class="lab">Mostrar</span>
+        <div class="toggles">
+          <label><input type="checkbox" id="showE" checked> Campo E</label>
+          <label><input type="checkbox" id="showH" checked> Campo H</label>
+          <label><input type="checkbox" id="showS" checked> Poynting S</label>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <span class="lab">Banda del espectro</span>
+        <div class="val mono" id="bandName" style="font-size:1.05rem">Radio (FM)</div>
+        <div style="color:var(--faint);font-size:.9rem" id="bandUse">Radiodifusión FM comercial.</div>
+      </div>
+
+      <div class="ctl">
+        <span class="lab">Expresión de la onda</span>
+        <div class="mono" id="waveExpr" style="font-size:.95rem;line-height:1.7"></div>
+      </div>
+    </div>
+
+    <div class="readouts" aria-label="Valores calculados en vivo">
+      <div class="ro"><div class="k">λ = c/f</div><div class="v" id="roLambda">—</div></div>
+      <div class="ro"><div class="k">T = 1/f</div><div class="v" id="roT">—</div></div>
+      <div class="ro"><div class="k">ω = 2πf</div><div class="v" id="roOmega">—</div></div>
+      <div class="ro"><div class="k">β = 2π/λ = ω/c</div><div class="v" id="roBeta">—</div></div>
+      <div class="ro hl-h"><div class="k">B₀ = E₀/c</div><div class="v" id="roB">—</div></div>
+      <div class="ro hl-h"><div class="k">H₀ = E₀/η₀</div><div class="v" id="roH">—</div></div>
+      <div class="ro hl-s"><div class="k">S_prom = E₀²/(2η₀)</div><div class="v" id="roS">—</div></div>
+      <div class="ro"><div class="k">v_p = v_g</div><div class="v">c (siempre)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEORÍA ================= -->
+<section id="teoria">
+  <h2>Teoría desde cero</h2>
+  <p class="sub">Todo sale de dos ideas: un campo magnético que cambia induce campo eléctrico (Faraday), y un campo eléctrico que cambia induce campo magnético (Ampere–Maxwell). En el vacío no hay cargas ni corrientes que «sostengan» la onda: se sostiene ella misma.</p>
+
+  <h3>1 · Las ecuaciones de Maxwell en el vacío</h3>
+  <p>Sin cargas (ρ = 0) ni corrientes de conducción (<b>J</b> = 0), las cuatro ecuaciones quedan así, en forma diferencial:</p>
+  <div class="maxwell">
+    <div class="mw"><div class="name">Ley de Gauss</div><div class="f">∇·<b>E</b> = 0</div>
+      <p>Sin cargas, las líneas de <b>E</b> no nacen ni mueren en ningún punto: no hay fuentes.</p></div>
+    <div class="mw"><div class="name">Ley de Gauss magnética</div><div class="f">∇·<b>B</b> = 0</div>
+      <p>No existen monopolos magnéticos; las líneas de <b>B</b> siempre se cierran.</p></div>
+    <div class="mw"><div class="name">Ley de Faraday</div><div class="f">∇×<b>E</b> = −∂<b>B</b>/∂t</div>
+      <p>Un <b>B</b> que cambia con el tiempo crea un <b>E</b> que gira alrededor de él. Es el principio del generador.</p></div>
+    <div class="mw"><div class="name">Ley de Ampere–Maxwell</div><div class="f">∇×<b>B</b> = μ₀ε₀ ∂<b>E</b>/∂t</div>
+      <p>Un <b>E</b> que cambia con el tiempo crea un <b>B</b> que gira alrededor de él. Este término, la «corriente de desplazamiento», es el aporte de Maxwell: sin él no habría ondas.</p></div>
+  </div>
+
+  <h3>2 · De Maxwell sale la ecuación de onda (y el valor de c)</h3>
+  <ol class="steps">
+    <li><b>Se toma el rotacional de la ley de Faraday</b>
+      <p>∇×(∇×<b>E</b>) = −∂(∇×<b>B</b>)/∂t, y se sustituye ∇×<b>B</b> usando Ampere–Maxwell.</p></li>
+    <li><b>Se usa la identidad vectorial</b>
+      <p>∇×(∇×<b>E</b>) = ∇(∇·<b>E</b>) − ∇²<b>E</b>, y como ∇·<b>E</b> = 0 en el vacío, el primer término desaparece.</p></li>
+    <li><b>Queda la ecuación de onda</b>
+      <p><span class="math">∇²<b>E</b> = μ₀ε₀ ∂²<b>E</b>/∂t²</span> &nbsp;y lo mismo para <b>B</b> y <b>H</b>. Comparando con la ecuación de onda genérica ∇²ψ = (1/v²) ∂²ψ/∂t², la velocidad de propagación es v = 1/√(μ₀ε₀).</p></li>
+  </ol>
+  <div class="eq">c = 1/√(μ₀ε₀) = 1/√[(4π×10⁻⁷)(8.854×10⁻¹²)] ≈ 2.998×10⁸ m/s
+    <span class="note">μ₀ = 4π×10⁻⁷ H/m (permeabilidad del vacío) · ε₀ ≈ 8.854×10⁻¹² F/m (permitividad del vacío). Maxwell obtuvo este número solo con constantes eléctricas y magnéticas… y coincidió con la velocidad de la luz medida. Conclusión: la luz es una onda electromagnética.</span>
+  </div>
+
+  <h3>3 · La onda plana: anatomía de la expresión</h3>
+  <p>La solución más simple (y la que cae en el examen) es la onda plana que viaja en +z, con <b>E</b> oscilando en x:</p>
+  <div class="eq"><b>E</b>(z,t) = x̂ E₀ cos(ωt − βz) &nbsp;&nbsp;·&nbsp;&nbsp; <b>H</b>(z,t) = ŷ H₀ cos(ωt − βz)
+    <span class="note">Si viaja en −z, el signo cambia: cos(ωt + βz). El argumento completo (ωt ∓ βz) es la fase.</span>
+  </div>
+  <table>
+    <thead><tr><th style="width:26%">Símbolo</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td><span class="math">E₀, H₀</span></td><td class="dim">Amplitudes: el valor máximo que alcanza cada campo. Se relacionan por η₀: H₀ = E₀/η₀.</td></tr>
+      <tr><td><span class="math">ω</span> (omega)</td><td class="dim">Frecuencia angular, en rad/s. Dice qué tan rápido oscila el campo en un punto fijo: ω = 2πf.</td></tr>
+      <tr><td><span class="math">β</span> (beta)</td><td class="dim">Constante de fase, en rad/m. Dice qué tan rápido cambia la fase al avanzar en z: β = 2π/λ. En el vacío β = k, el número de onda.</td></tr>
+      <tr><td><span class="math">−βz</span></td><td class="dim">El signo menos indica propagación en +z: para mantener la fase constante, si t crece, z también debe crecer. Con +βz la onda viaja en −z.</td></tr>
+      <tr><td><span class="math">x̂, ŷ</span></td><td class="dim">Direcciones de oscilación. <b>E</b> en x y <b>H</b> en y cumplen <b>E</b> × <b>H</b> en +z: la energía viaja hacia donde apunta S.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4 · Relaciones clave</h3>
+  <table>
+    <thead><tr><th style="width:38%">Relación</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td><span class="math">c = f λ</span></td><td class="dim">En cada periodo T la onda avanza una longitud de onda λ.</td></tr>
+      <tr><td><span class="math">ω = 2πf = 2π/T</span></td><td class="dim">Frecuencia angular a partir de la frecuencia o el periodo.</td></tr>
+      <tr><td><span class="math">β = 2π/λ = ω/c</span></td><td class="dim">Constante de fase en el vacío (equivale al número de onda k).</td></tr>
+      <tr><td><span class="math">E₀/H₀ = η₀ = √(μ₀/ε₀) ≈ 376.73 Ω</span></td><td class="dim">Impedancia intrínseca del vacío: cuánto «cuesta» en H producir un E dado. En el examen suele usarse 377 Ω.</td></tr>
+      <tr><td><span class="math">E₀/B₀ = c</span></td><td class="dim">Con B en teslas: B₀ = E₀/c. No confundas B (T) con H (A/m): B = μ₀H.</td></tr>
+      <tr><td><span class="math"><b>S</b> = <b>E</b> × <b>H</b></span></td><td class="dim">Vector de Poynting: flujo de energía por unidad de área (W/m²) y su dirección de viaje.</td></tr>
+      <tr><td><span class="math">S_prom = E₀²/(2η₀) = E₀H₀/2</span></td><td class="dim">Potencia promedio por m² que transporta la onda (el factor ½ viene de promediar cos²).</td></tr>
+      <tr><td><span class="math">u = ε₀E²</span> &nbsp;(instantánea)</td><td class="dim">Densidad de energía total: mitad eléctrica (½ε₀E²) y mitad magnética (B²/2μ₀). En promedio, ⟨u⟩ = ½ε₀E₀² y S_prom = c⟨u⟩.</td></tr>
+      <tr><td><span class="math">α = 0, &nbsp;v_p = v_g = c</span></td><td class="dim">En el vacío no hay atenuación ni dispersión: todas las frecuencias viajan a c, sin deformarse.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5 · Propiedades que hay que saber sí o sí</h3>
+  <div class="props">
+    <div class="prop"><b>Es transversal (TEM)</b><p><b>E</b> y <b>H</b> oscilan perpendiculares a la dirección de propagación, como la cuerda de una guitarra. No hay componentes en la dirección de viaje.</p></div>
+    <div class="prop"><b>E ⊥ H ⊥ k, en ese orden</b><p>Los tres vectores forman una terna derecha: <b>E</b> × <b>H</b> apunta en la dirección de propagación. Con esto resuelves cualquier pregunta de direcciones.</p></div>
+    <div class="prop"><b>E y H están en fase</b><p>En el vacío alcanzan el máximo, el cero y el mínimo al mismo tiempo y en el mismo lugar. Nada de desfase de 90°: eso ocurre en otros contextos (p. ej., onda estacionaria o campo cercano).</p></div>
+    <div class="prop"><b>No necesita medio</b><p>Viaja mejor en el vacío que en cualquier material. En un medio, la velocidad baja a v = c/n y puede aparecer atenuación.</p></div>
+    <div class="prop"><b>Transporta energía y momento</b><p>La energía viaja con <b>S</b> = <b>E</b> × <b>H</b>. También ejerce presión de radiación: sobre una superficie que absorbe todo, p = S_prom/c.</p></div>
+    <div class="prop"><b>Polarización</b><p>Es la figura que dibuja la punta de <b>E</b> en un punto fijo: una línea (lineal), un círculo (circular, dos componentes de igual amplitud desfasadas 90°) o una elipse. Pruébalo en el simulador.</p></div>
+  </div>
+
+  <h3>6 · Errores típicos de examen</h3>
+  <ul class="errors">
+    <li><b>Confundir B con H.</b> B se mide en teslas y cumple E₀/B₀ = c; H se mide en A/m y cumple E₀/H₀ = η₀ ≈ 377 Ω. Revisa qué te piden antes de dividir.</li>
+    <li><b>Equivocar el signo de βz.</b> cos(ωt − βz) viaja en +z; cos(ωt + βz) viaja en −z. Y al cambiar la dirección, también se invierte el sentido de <b>H</b> para que <b>E</b> × <b>H</b> siga apuntando al viaje.</li>
+    <li><b>Olvidar radianes.</b> ω y β trabajan en radianes: ω = 2πf y β = 2π/λ. Si tu calculadora está en grados, el coseno sale mal.</li>
+    <li><b>Desfasar E y H 90°.</b> En una onda plana viajera en el vacío van en fase. El desfase aparece en ondas estacionarias o en medios con pérdidas, no aquí.</li>
+    <li><b>Creer que necesita un medio «éter».</b> No: el vacío es su medio ideal, sin atenuación (α = 0) y a la máxima velocidad posible.</li>
+    <li><b>Perder el factor ½ en S_prom.</b> S instantáneo máximo es E₀H₀, pero el promedio temporal es E₀H₀/2.</li>
+  </ul>
+
+  <h3>7 · ¿Dónde se usa esto?</h3>
+  <div class="grid3">
+    <div class="prop"><b>Radio y telecomunicaciones</b><p>FM, Wi-Fi, telefonía móvil y enlaces satelitales son ondas planas (aprox. lejos de la antena) viajando por el aire y el espacio. La señal de un satélite geoestacionario recorre unos 36 000 km: tarda ≈ 0.12 s solo de ida.</p></div>
+    <div class="prop"><b>Luz y óptica</b><p>La luz visible es la misma onda, con f ≈ 5×10¹⁴ Hz y λ ≈ 600 nm. Todo lo de esta página le aplica igual que a una onda de radio.</p></div>
+    <div class="prop"><b>Radar y microondas</b><p>El horno microondas (2.45 GHz, λ ≈ 12.2 cm) y los radares usan la misma física: medir tiempos de ida y vuelta a velocidad c permite medir distancias.</p></div>
+  </div>
+
+  <h3>Extra: ¿cuánto tarda la luz en llegar?</h3>
+  <div class="card">
+    <div class="presets" id="tripPresets" role="group" aria-label="Destinos">
+      <button class="chip" data-km="384400" data-name="la Luna" aria-pressed="true">La Luna · 384 400 km</button>
+      <button class="chip" data-km="36000" data-name="un satélite geoestacionario" aria-pressed="false">Satélite GEO · 36 000 km</button>
+      <button class="chip" data-km="149597870" data-name="el Sol" aria-pressed="false">El Sol · 1 UA</button>
+      <button class="chip" data-km="225000000" data-name="Marte (distancia media aprox.)" aria-pressed="false">Marte · ≈225 M km</button>
+    </div>
+    <p style="margin:14px 0 0;color:var(--muted)" id="tripOut" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ================= ESPECTRO ================= -->
+<section id="espectro">
+  <h2>El espectro electromagnético</h2>
+  <p class="sub">Radio, luz y rayos gamma son la <em>misma</em> onda: solo cambia la frecuencia. Todas viajan a c en el vacío; lo que cambia es λ = c/f y la energía de cada fotón, E = hf. Toca una banda para cargar su frecuencia en el simulador.</p>
+  <div class="spectrum-bar" aria-hidden="true"><div class="spectrum-marker" id="specMarker" style="left:15%"></div></div>
+  <div class="spectrum-scale" aria-hidden="true"><span>10⁶ Hz</span><span>10⁹</span><span>10¹²</span><span>10¹⁵</span><span>10¹⁸</span><span>10²⁰ Hz</span></div>
+  <div class="bands" id="bands"></div>
+  <div class="band-info" id="bandInfo" aria-live="polite"></div>
+</section>
+
+<!-- ================= CALCULADORA ================= -->
+<section id="calculadora">
+  <h2>Calculadora de examen</h2>
+  <p class="sub">Ingresa la frecuencia y la amplitud, y obtén todos los parámetros paso a paso, con las expresiones de <b>E</b>(z,t) y <b>H</b>(z,t) listas para copiar a tu hoja.</p>
+  <div class="calc-grid">
+    <div class="card">
+      <div class="field">
+        <label for="calcF">Frecuencia f</label>
+        <div class="frow">
+          <input type="number" id="calcF" value="150" min="0" step="any" inputmode="decimal">
+          <select id="calcFUnit" aria-label="Unidad de frecuencia">
+            <option value="1">Hz</option>
+            <option value="1e3">kHz</option>
+            <option value="1e6" selected>MHz</option>
+            <option value="1e9">GHz</option>
+            <option value="1e12">THz</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="calcE0">Amplitud E₀ (V/m)</label>
+        <input type="number" id="calcE0" value="6" min="0" step="any" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="calcDir">Dirección de propagación</label>
+        <select id="calcDir">
+          <option value="1" selected>+z</option>
+          <option value="-1">−z</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="calcPol">Polarización</label>
+        <select id="calcPol">
+          <option value="x" selected>Lineal en x</option>
+          <option value="y">Lineal en y</option>
+          <option value="circp">Circular: E_y adelantada 90°</option>
+          <option value="circm">Circular: E_y retrasada 90°</option>
+        </select>
+      </div>
+      <button class="btn primary" id="exampleBtn">Cargar ejemplo guiado (150 MHz, 6 V/m)</button>
+      <button class="btn" id="toSimBtn">Llevar estos valores al simulador ↑</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Desarrollo paso a paso</h3>
+      <ol class="result-steps" id="calcSteps"></ol>
+      <div class="expr" id="calcExpr"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz">
+  <h2>Autoevaluación rápida</h2>
+  <p class="sub">Siete preguntas del tipo que cae en el final. Responde y revisa la explicación al instante.</p>
+  <div class="scorebar">
+    <div>Aciertos: <span class="big" id="score">0 / 7</span> <span style="color:var(--muted)" id="scoreMsg"></span></div>
+    <button class="btn" id="resetQuiz">Reiniciar quiz</button>
+  </div>
+  <div id="quizBox"></div>
+</section>
+
+<!-- ================= FORMULARIO ================= -->
+<section id="formulario">
+  <h2>Formulario resumen</h2>
+  <p class="sub">Todo lo esencial en una tarjeta. Descárgalo como texto o imprime esta página desde tu navegador (el diseño de impresión deja el formulario limpio).</p>
+  <div class="formula-sheet">
+    <div class="cols">
+      <div class="frow2"><span class="math">c = 1/√(μ₀ε₀) ≈ 2.998×10⁸ m/s</span><span>velocidad en el vacío</span></div>
+      <div class="frow2"><span class="math">η₀ = √(μ₀/ε₀) ≈ 376.73 Ω</span><span>impedancia del vacío</span></div>
+      <div class="frow2"><span class="math">c = f λ, &nbsp;T = 1/f</span><span>longitud de onda y periodo</span></div>
+      <div class="frow2"><span class="math">ω = 2πf, &nbsp;β = 2π/λ = ω/c</span><span>freq. angular y cte. de fase</span></div>
+      <div class="frow2"><span class="math"><b>E</b> = x̂ E₀ cos(ωt − βz)</span><span>onda en +z, pol. en x</span></div>
+      <div class="frow2"><span class="math"><b>H</b> = ŷ (E₀/η₀) cos(ωt − βz)</span><span>en fase con E</span></div>
+      <div class="frow2"><span class="math">E₀/H₀ = η₀, &nbsp;E₀/B₀ = c</span><span>relación de amplitudes</span></div>
+      <div class="frow2"><span class="math"><b>S</b> = <b>E</b> × <b>H</b>, &nbsp;S_prom = E₀²/(2η₀)</span><span>flujo de energía</span></div>
+      <div class="frow2"><span class="math">u = ε₀E², &nbsp;⟨u⟩ = ½ε₀E₀²</span><span>densidad de energía</span></div>
+      <div class="frow2"><span class="math">∇²<b>E</b> = μ₀ε₀ ∂²<b>E</b>/∂t²</span><span>ecuación de onda</span></div>
+      <div class="frow2"><span class="math">α = 0, &nbsp;v_p = v_g = c</span><span>sin atenuación ni dispersión</span></div>
+      <div class="frow2"><span class="math">cos(ωt + βz) → viaja en −z</span><span>ojo con el signo</span></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn primary" id="downloadSheet">Descargar formulario (.txt)</button>
+      <button class="btn" id="copySheet">Copiar formulario</button>
+    </div>
+    <p id="copyMsg" style="color:var(--ok);margin:10px 0 0;min-height:1.4em" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>
+  <p>Onda plana en el vacío · <span class="math">E ⊥ H ⊥ k</span>, en fase, a velocidad c. Si dominas el signo de βz, la diferencia entre B y H, y S_prom = E₀²/(2η₀), tienes la mayor parte del tema.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ constantes físicas ============ */
+var C = 299792458;            // m/s
+var MU0 = 4*Math.PI*1e-7;     // H/m
+var EPS0 = 8.8541878128e-12;  // F/m
+var ETA0 = Math.sqrt(MU0/EPS0); // ≈ 376.73 Ω
+
+/* ============ formato de ingeniería ============ */
+var PREFIX = [[1e18,"E"],[1e15,"P"],[1e12,"T"],[1e9,"G"],[1e6,"M"],[1e3,"k"],[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"],[1e-12,"p"],[1e-15,"f"]];
+function fmtEng(v, unit, sig){
+  sig = sig || 3;
+  if(!isFinite(v) || v===0) return "0 " + unit;
+  var a = Math.abs(v);
+  for(var i=0;i<PREFIX.length;i++){
+    if(a >= PREFIX[i][0]*0.9995 || i===PREFIX.length-1){
+      var scaled = v/PREFIX[i][0];
+      var txt = scaled.toPrecision(sig);
+      if(txt.indexOf("e")>=0) txt = scaled.toFixed(2);
+      return txt + " " + PREFIX[i][1] + unit;
+    }
+  }
+}
+function fmtSci(v, unit, sig){
+  sig = sig || 3;
+  if(v===0) return "0 " + unit;
+  var exp = Math.floor(Math.log10(Math.abs(v)));
+  if(exp>=-2 && exp<=3){
+    var plain = v.toPrecision(sig);
+    return plain + " " + unit;
+  }
+  var mant = v/Math.pow(10,exp);
+  var sup = String(exp).replace(/-/g,"⁻").replace(/\d/g,function(d){return "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d];});
+  return mant.toFixed(sig-1) + "×10" + sup + " " + unit;
+}
+function fmtFreq(f){ return fmtEng(f,"Hz",4); }
+
+/* ============ bandas del espectro ============ */
+var BANDS = [
+  {name:"Radio", f:1e8, use:"Radiodifusión FM, AM, televisión y comunicaciones de larga distancia. λ de metros a kilómetros: atraviesa paredes y sigue la curvatura terrestre en bandas bajas."},
+  {name:"Microondas", f:2.45e9, use:"Wi-Fi, Bluetooth, telefonía móvil, radar y horno microondas (2.45 GHz, λ ≈ 12.2 cm)."},
+  {name:"Infrarrojo", f:3e13, use:"Controles remotos, cámaras térmicas, fibra óptica (1.55 µm) y el calor que irradia todo cuerpo."},
+  {name:"Visible", f:5e14, use:"La luz que ve el ojo humano: λ entre ≈380 y 750 nm. 500 THz corresponde a λ ≈ 600 nm (naranja)."},
+  {name:"Ultravioleta", f:1e15, use:"Esterilización, fluorescencia y el bronceado (y las quemaduras) solares. λ ≈ 300 nm a 1 PHz."},
+  {name:"Rayos X", f:3e17, use:"Radiografías médicas e inspección de materiales. λ ≈ 1 nm a 300 PHz: comparable al tamaño de los átomos."},
+  {name:"Rayos gamma", f:3e19, use:"Medicina nuclear (PET), astrofísica y decaimiento radiactivo. Las frecuencias más altas del espectro."}
+];
+function bandFor(f){
+  var lf = Math.log10(f);
+  if(lf < 9)  return {name:"Radio", use:"Radiodifusión y comunicaciones de larga distancia."};
+  if(lf < 12) return {name:"Microondas", use:"Wi-Fi, radar, telefonía móvil, horno microondas."};
+  if(lf < 14.35) return {name:"Infrarrojo", use:"Calor radiante, controles remotos, fibra óptica."};
+  if(lf < 14.9)  return {name:"Luz visible", use:"La luz que percibe el ojo humano."};
+  if(lf < 16.5)  return {name:"Ultravioleta", use:"Esterilización, fluorescencia, radiación solar."};
+  if(lf < 19)    return {name:"Rayos X", use:"Radiografías e inspección de materiales."};
+  return {name:"Rayos gamma", use:"Medicina nuclear y astrofísica."};
+}
+
+/* ============ estado del simulador ============ */
+var state = {
+  logF: 8, E0: 6, dir: 1, pol: "x",
+  showE: true, showH: true, showS: true,
+  playing: true, speed: 1, view: "3d", phase: 0
+};
+if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  state.playing = false;
+}
+function freq(){ return Math.pow(10, state.logF); }
+
+/* componentes normalizadas E/E0 y H/H0 en la posición visual u (0..1) */
+var CYCLES = 2.4;
+function fieldsAt(u){
+  var phi = state.phase - state.dir*2*Math.PI*CYCLES*u;
+  var ex=0, ey=0;
+  if(state.pol==="x"){ ex = Math.cos(phi); }
+  else if(state.pol==="y"){ ey = Math.cos(phi); }
+  else if(state.pol==="circp"){ ex = Math.cos(phi); ey = Math.sin(phi); }
+  else { ex = Math.cos(phi); ey = -Math.sin(phi); }
+  /* H = (dirección × E)/η0  →  Hx = -dir·Ey , Hy = dir·Ex */
+  return {ex:ex, ey:ey, hx:-state.dir*ey, hy:state.dir*ex, phi:phi};
+}
+
+/* ============ canvas ============ */
+var canvas = document.getElementById("stage");
+var ctx = canvas.getContext("2d");
+var CW=0, CH=0;
+function resizeCanvas(){
+  var r = canvas.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  CW = r.width; CH = r.height;
+  canvas.width = Math.round(CW*dpr); canvas.height = Math.round(CH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize", resizeCanvas);
+
+function arrow(x1,y1,x2,y2,color,width,alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha==null?1:alpha;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  var ang = Math.atan2(y2-y1, x2-x1), len = Math.hypot(x2-x1,y2-y1);
+  if(len > 9){
+    var s = Math.min(9, len*0.45);
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2 - s*Math.cos(ang-0.42), y2 - s*Math.sin(ang-0.42));
+    ctx.lineTo(x2 - s*Math.cos(ang+0.42), y2 - s*Math.sin(ang+0.42));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+var COL_E="#22d3ee", COL_H="#f472b6", COL_S="#a3e635", COL_AXIS="#5b729c", COL_TXT="#a3b6d4";
+
+function draw3D(){
+  var padL=64, padR=54, axisY=CH*0.52;
+  var W = CW-padL-padR;
+  var ampVis = 0.4 + 0.75*Math.sqrt(state.E0/12);
+  var amp = Math.min(CH*0.34, 150)*ampVis;
+  /* vectores de los ejes x (vertical) e y (diagonal, profundidad) */
+  var vx={x:0,y:-amp}, vy={x:amp*0.52,y:amp*0.40};
+  var hScale=0.86;
+
+  /* rejilla suave */
+  ctx.strokeStyle="rgba(91,114,156,.14)"; ctx.lineWidth=1;
+  for(var g=0; g<=8; g++){
+    var gx = padL + W*g/8;
+    ctx.beginPath(); ctx.moveTo(gx, axisY-amp*1.25); ctx.lineTo(gx, axisY+amp*1.25); ctx.stroke();
+  }
+  /* eje z */
+  arrow(padL-26, axisY, padL+W+30, axisY, COL_AXIS, 1.6, .9);
+  ctx.fillStyle=COL_TXT; ctx.font="600 15px 'IBM Plex Serif',serif";
+  ctx.fillText("z", padL+W+36, axisY+5);
+  /* ejes x e y en el origen */
+  arrow(padL-26, axisY, padL-26+vx.x*0.55, axisY+vx.y*0.55, COL_E, 1.4, .55);
+  ctx.fillStyle=COL_E; ctx.fillText("x", padL-34, axisY+vx.y*0.55-4);
+  arrow(padL-26, axisY, padL-26+vy.x*0.8, axisY+vy.y*0.8, COL_H, 1.4, .55);
+  ctx.fillStyle=COL_H; ctx.fillText("y", padL-26+vy.x*0.8+5, axisY+vy.y*0.8+12);
+
+  /* flecha de propagación */
+  var propY = axisY - amp*1.42;
+  if(state.dir>0) arrow(CW/2-70, propY, CW/2+70, propY, COL_S, 2.4, .95);
+  else arrow(CW/2+70, propY, CW/2-70, propY, COL_S, 2.4, .95);
+  ctx.fillStyle=COL_S; ctx.font="600 13px 'IBM Plex Sans',sans-serif"; ctx.textAlign="center";
+  ctx.fillText(state.dir>0 ? "propagación +z" : "propagación −z", CW/2, propY-10);
+  ctx.textAlign="left";
+
+  var N=240, i, u, f, bx, tipX, tipY;
+  /* envolventes */
+  function envelope(getComp, scale, color){
+    ctx.beginPath();
+    for(i=0;i<=N;i++){
+      u=i/N; f=fieldsAt(u); bx=padL+u*W;
+      var c=getComp(f);
+      tipX=bx + (c.x*vx.x + c.y*vy.x)*scale;
+      tipY=axisY + (c.x*vx.y + c.y*vy.y)*scale;
+      if(i===0) ctx.moveTo(tipX,tipY); else ctx.lineTo(tipX,tipY);
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=2.6; ctx.globalAlpha=.95; ctx.stroke(); ctx.globalAlpha=1;
+  }
+  if(state.showH) envelope(function(f){return {x:f.hx,y:f.hy};}, hScale, COL_H);
+  if(state.showE) envelope(function(f){return {x:f.ex,y:f.ey};}, 1, COL_E);
+
+  /* vectores */
+  var step = Math.max(10, Math.round(N/26));
+  for(i=0;i<=N;i+=step){
+    u=i/N; f=fieldsAt(u); bx=padL+u*W;
+    if(state.showH){
+      tipX=bx+(f.hx*vx.x+f.hy*vy.x)*hScale; tipY=axisY+(f.hx*vx.y+f.hy*vy.y)*hScale;
+      if(Math.hypot(tipX-bx,tipY-axisY)>4) arrow(bx,axisY,tipX,tipY,COL_H,1.7,.8);
+    }
+    if(state.showE){
+      tipX=bx+(f.ex*vx.x+f.ey*vy.x); tipY=axisY+(f.ex*vx.y+f.ey*vy.y);
+      if(Math.hypot(tipX-bx,tipY-axisY)>4) arrow(bx,axisY,tipX,tipY,COL_E,1.9,.9);
+    }
+  }
+  /* Poynting: longitud ∝ |E|² instantáneo */
+  if(state.showS){
+    for(var s=0;s<6;s++){
+      u=0.06+s*0.176; f=fieldsAt(u); bx=padL+u*W;
+      var mag = f.ex*f.ex+f.ey*f.ey;
+      var len = 14+52*mag;
+      arrow(bx, axisY+amp*1.18, bx+state.dir*len, axisY+amp*1.18, COL_S, 2.4, .45+.55*mag);
+    }
+    ctx.fillStyle=COL_S; ctx.font="600 13px 'IBM Plex Sans',sans-serif";
+    ctx.fillText("S = E × H", padL, axisY+amp*1.18+22);
+  }
+  /* marcador λ */
+  var lamW = W/CYCLES, lamX = padL + W*0.30, lamY = axisY + amp*1.18 + (state.showS?34:16);
+  if(lamY < CH-14){
+    ctx.strokeStyle=COL_TXT; ctx.lineWidth=1.3;
+    ctx.beginPath();
+    ctx.moveTo(lamX,lamY-5); ctx.lineTo(lamX,lamY+5);
+    ctx.moveTo(lamX,lamY); ctx.lineTo(lamX+lamW,lamY);
+    ctx.moveTo(lamX+lamW,lamY-5); ctx.lineTo(lamX+lamW,lamY+5);
+    ctx.stroke();
+    ctx.fillStyle=COL_TXT; ctx.font="italic 600 15px 'IBM Plex Serif',serif"; ctx.textAlign="center";
+    ctx.fillText("λ", lamX+lamW/2, lamY+20); ctx.textAlign="left";
+  }
+  /* etiquetas E / H */
+  ctx.font="700 16px 'IBM Plex Serif',serif";
+  if(state.showE){ ctx.fillStyle=COL_E; ctx.fillText("E", padL+W*0.52, axisY-amp-12); }
+  if(state.showH){ ctx.fillStyle=COL_H; ctx.fillText("H", padL+W*0.80, axisY+amp*0.62); }
+}
+
+function draw2D(){
+  var padL=58, padR=30, padT=44, padB=52;
+  var W=CW-padL-padR, H=CH-padT-padB, midY=padT+H/2;
+  var ampVis = 0.45 + 0.65*Math.sqrt(state.E0/12);
+  var amp = (H/2-8)*ampVis;
+  /* ejes */
+  ctx.strokeStyle=COL_AXIS; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(padL,padT-14); ctx.lineTo(padL,CH-padB+8); ctx.stroke();
+  arrow(padL-14, midY, padL+W+16, midY, COL_AXIS, 1.5, .9);
+  ctx.fillStyle=COL_TXT; ctx.font="italic 600 15px 'IBM Plex Serif',serif";
+  ctx.fillText("z", padL+W+20, midY+5);
+  ctx.font="12px 'IBM Plex Sans',sans-serif";
+  ctx.fillText("+E₀ / +H₀", 4, padT-18);
+  ctx.fillText("−E₀ / −H₀", 4, CH-padB+24);
+  /* rejilla */
+  ctx.strokeStyle="rgba(91,114,156,.15)"; ctx.lineWidth=1;
+  for(var g=1;g<8;g++){
+    var gx=padL+W*g/8;
+    ctx.beginPath(); ctx.moveTo(gx,padT-8); ctx.lineTo(gx,CH-padB+8); ctx.stroke();
+  }
+  var N=320, i, u, f;
+  function curve(get, color, dashed, scale){
+    ctx.beginPath();
+    ctx.setLineDash(dashed?[6,5]:[]);
+    for(i=0;i<=N;i++){
+      u=i/N; f=fieldsAt(u);
+      var x=padL+u*W, y=midY-get(f)*amp*(scale||1);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=2.6; ctx.stroke(); ctx.setLineDash([]);
+  }
+  var circ = state.pol==="circp"||state.pol==="circm";
+  if(state.showH){
+    /* H a escala visual 0.86 para que no quede oculta tras E (van en fase) */
+    if(state.pol!=="y") curve(function(f){return f.hy;}, COL_H, false, 0.86);
+    if(state.pol!=="x") curve(function(f){return f.hx;}, COL_H, circ, 0.86);
+  }
+  if(state.showE){
+    if(state.pol!=="y") curve(function(f){return f.ex;}, COL_E, false);
+    if(state.pol!=="x") curve(function(f){return f.ey;}, COL_E, circ);
+  }
+  /* marcador de fase: cresta de E (φ=0) */
+  var periodU = 1/CYCLES;
+  var u0 = (state.phase/(state.dir*2*Math.PI*CYCLES)) % periodU;
+  if(u0<0) u0+=periodU;
+  for(var k=0;k<CYCLES+1;k++){
+    var uu=u0+k*periodU; if(uu>1) break;
+    var px=padL+uu*W;
+    ctx.strokeStyle="rgba(163,230,53,.5)"; ctx.lineWidth=1.2; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(px,padT-8); ctx.lineTo(px,CH-padB+8); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=COL_S; ctx.beginPath(); ctx.arc(px,midY-amp,4,0,7); ctx.fill();
+  }
+  /* λ entre dos crestas */
+  var lamW=W/CYCLES, lamX=padL+u0*W, lamY=CH-padB+30;
+  if(lamX+lamW < padL+W+4){
+    ctx.strokeStyle=COL_TXT; ctx.lineWidth=1.3;
+    ctx.beginPath();
+    ctx.moveTo(lamX,lamY-5); ctx.lineTo(lamX,lamY+5);
+    ctx.moveTo(lamX,lamY); ctx.lineTo(lamX+lamW,lamY);
+    ctx.moveTo(lamX+lamW,lamY-5); ctx.lineTo(lamX+lamW,lamY+5);
+    ctx.stroke();
+    ctx.fillStyle=COL_TXT; ctx.font="italic 600 15px 'IBM Plex Serif',serif"; ctx.textAlign="center";
+    ctx.fillText("λ", lamX+lamW/2, lamY+19); ctx.textAlign="left";
+  }
+  /* leyenda interna */
+  ctx.font="600 13px 'IBM Plex Sans',sans-serif";
+  var lx=padL+10, ly=padT-20;
+  if(state.showE){ ctx.fillStyle=COL_E;
+    ctx.fillText(state.pol==="y"?"E_y(z,t)":(circ?"E_x — · E_y - -":"E_x(z,t)"), lx, ly); lx+=circ?150:96; }
+  if(state.showH){ ctx.fillStyle=COL_H;
+    ctx.fillText(state.pol==="x"?"H_y(z,t)":(state.pol==="y"?"H_x(z,t)":"H_y — · H_x - -"), lx, ly); }
+  ctx.fillStyle=COL_S; ctx.textAlign="right";
+  var adv = CW>600 ? (state.dir>0?"crestas avanzan → +z":"← crestas avanzan −z")
+                   : (state.dir>0?"→ +z":"← −z");
+  ctx.fillText(adv, padL+W, padT-20);
+  ctx.textAlign="left";
+}
+
+var lastT=null;
+function frame(ts){
+  if(lastT==null) lastT=ts;
+  var dt=Math.min(0.05,(ts-lastT)/1000); lastT=ts;
+  if(state.playing) state.phase += dt*2.6*state.speed;
+  ctx.clearRect(0,0,CW,CH);
+  if(state.view==="3d") draw3D(); else draw2D();
+  requestAnimationFrame(frame);
+}
+
+/* ============ lecturas del simulador ============ */
+function $(id){ return document.getElementById(id); }
+function updateSim(){
+  var f=freq(), lam=C/f, T=1/f, om=2*Math.PI*f, beta=om/C;
+  var B0=state.E0/C, H0=state.E0/ETA0, Savg=state.E0*state.E0/(2*ETA0);
+  $("freqVal").textContent = fmtFreq(f);
+  $("ampVal").textContent = state.E0.toFixed(1)+" V/m";
+  $("speedVal").textContent = state.speed.toFixed(1)+"×";
+  $("roLambda").textContent = fmtEng(lam,"m",4);
+  $("roT").textContent = fmtEng(T,"s",3);
+  $("roOmega").textContent = fmtSci(om,"rad/s",3);
+  $("roBeta").textContent = fmtSci(beta,"rad/m",3);
+  $("roB").textContent = fmtEng(B0,"T",3);
+  $("roH").textContent = fmtEng(H0,"A/m",3);
+  $("roS").textContent = fmtEng(Savg,"W/m²",3);
+  var band=bandFor(f);
+  $("bandName").textContent=band.name;
+  $("bandUse").textContent=band.use;
+  var sign = state.dir>0 ? "−" : "+";
+  var polTxt = {"x":"x̂","y":"ŷ","circp":"circular ↺","circm":"circular ↻"}[state.pol];
+  $("waveExpr").innerHTML =
+    "E(z,t) = "+polTxt+" "+state.E0.toFixed(1)+" cos(ωt "+sign+" βz) V/m<br>"+
+    "ω = "+fmtSci(om,"rad/s",3)+" · β = "+fmtSci(beta,"rad/m",3);
+  /* marcador del espectro */
+  var pct=(state.logF-6)/(20-6)*100;
+  $("specMarker").style.left=Math.max(0,Math.min(100,pct))+"%";
+  /* chips de presets */
+  document.querySelectorAll("#presets .chip").forEach(function(ch){
+    ch.setAttribute("aria-pressed", Math.abs(Math.log10(parseFloat(ch.dataset.f))-state.logF)<0.02 ? "true":"false");
+  });
+  document.querySelectorAll("#bands .band").forEach(function(b){
+    var match = band.name.toLowerCase().indexOf(b.dataset.name.toLowerCase())>=0;
+    b.setAttribute("aria-pressed", match ? "true":"false");
+  });
+}
+
+/* controles */
+$("freqRange").addEventListener("input",function(){ state.logF=parseFloat(this.value); updateSim(); });
+$("ampRange").addEventListener("input",function(){ state.E0=parseFloat(this.value); updateSim(); });
+$("speedRange").addEventListener("input",function(){ state.speed=parseFloat(this.value); updateSim(); });
+document.querySelectorAll("#presets .chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    state.logF=Math.log10(parseFloat(ch.dataset.f));
+    $("freqRange").value=state.logF; updateSim();
+  });
+});
+function setDir(d){
+  state.dir=d;
+  $("dirPlus").setAttribute("aria-pressed", d>0?"true":"false");
+  $("dirMinus").setAttribute("aria-pressed", d<0?"true":"false");
+  updateSim();
+}
+$("dirPlus").addEventListener("click",function(){setDir(1);});
+$("dirMinus").addEventListener("click",function(){setDir(-1);});
+$("polSelect").addEventListener("change",function(){ state.pol=this.value; updateSim(); });
+$("showE").addEventListener("change",function(){ state.showE=this.checked; });
+$("showH").addEventListener("change",function(){ state.showH=this.checked; });
+$("showS").addEventListener("change",function(){ state.showS=this.checked; });
+function setView(v){
+  state.view=v;
+  $("tab3d").setAttribute("aria-pressed", v==="3d"?"true":"false");
+  $("tab2d").setAttribute("aria-pressed", v==="2d"?"true":"false");
+}
+$("tab3d").addEventListener("click",function(){setView("3d");});
+$("tab2d").addEventListener("click",function(){setView("2d");});
+function setPlaying(p){
+  state.playing=p;
+  $("playBtn").textContent = p ? "⏸ Pausar" : "▶ Reproducir";
+  $("playBtn").setAttribute("aria-pressed", p?"true":"false");
+}
+$("playBtn").addEventListener("click",function(){ setPlaying(!state.playing); });
+
+/* ============ espectro ============ */
+var bandsBox=$("bands");
+BANDS.forEach(function(b){
+  var btn=document.createElement("button");
+  btn.className="band"; btn.dataset.name=b.name; btn.setAttribute("aria-pressed","false");
+  btn.innerHTML='<span class="bn">'+b.name+'</span><span class="bf">'+fmtFreq(b.f)+'</span>';
+  btn.addEventListener("click",function(){
+    state.logF=Math.log10(b.f);
+    $("freqRange").value=state.logF;
+    showBand(b); updateSim();
+    document.getElementById("simulador").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  bandsBox.appendChild(btn);
+});
+function showBand(b){
+  var lam=C/b.f;
+  $("bandInfo").innerHTML =
+    "<b>"+b.name+"</b> · ejemplo a "+fmtFreq(b.f)+" → λ = c/f = <span class='mono'>"+fmtEng(lam,"m",3)+
+    "</span> · T = <span class='mono'>"+fmtEng(1/b.f,"s",3)+"</span><p>"+b.use+"</p>"+
+    "<p style='color:var(--faint);font-size:.9rem'>Esta frecuencia ya quedó cargada en el simulador de arriba.</p>";
+}
+showBand(BANDS[0]);
+
+/* ============ tiempo de viaje de la luz ============ */
+function showTrip(km,name){
+  var t=km*1000/C, txt;
+  if(t<2) txt=t.toFixed(2)+" s";
+  else if(t<120) txt=t.toFixed(1)+" s";
+  else txt=(t/60).toFixed(2)+" min ("+t.toFixed(0)+" s)";
+  $("tripOut").innerHTML="La luz tarda <b class='mono' style='color:var(--text)'>"+txt+"</b> en llegar a "+name+
+    " viajando por el vacío a c. Ida y vuelta: el doble. Por eso en una llamada vía satélite geoestacionario se nota el retardo.";
+}
+document.querySelectorAll("#tripPresets .chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    document.querySelectorAll("#tripPresets .chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
+    ch.setAttribute("aria-pressed","true");
+    showTrip(parseFloat(ch.dataset.km), ch.dataset.name);
+  });
+});
+showTrip(384400,"la Luna");
+
+/* ============ calculadora ============ */
+function expressions(f,E0,dir,pol){
+  var om=2*Math.PI*f, beta=om/C, H0=E0/ETA0;
+  var sgn = dir>0 ? "−" : "+";
+  var ph = "("+fmtSci(om,"",3).trim()+" t "+sgn+" "+fmtSci(beta,"",3).trim()+" z)";
+  var E0s=fmtSci(E0,"",3).trim(), H0s=fmtEng(H0,"A/m",3);
+  var eTxt,hTxt;
+  if(pol==="x"){
+    eTxt="E(z,t) = x̂ "+E0s+" cos"+ph+" V/m";
+    hTxt="H(z,t) = "+(dir>0?"ŷ":"−ŷ")+" "+H0s+" cos"+ph;
+  }else if(pol==="y"){
+    eTxt="E(z,t) = ŷ "+E0s+" cos"+ph+" V/m";
+    hTxt="H(z,t) = "+(dir>0?"−x̂":"x̂")+" "+H0s+" cos"+ph;
+  }else{
+    var s = pol==="circp" ? 1 : -1;
+    /* Ey = s·E0·sin(ωt ∓ βz);  H = dir·(ẑ×E)/η0 */
+    eTxt="E(z,t) = x̂ "+E0s+" cos"+ph+" "+(s>0?"+":"−")+" ŷ "+E0s+" sin"+ph+" V/m";
+    /* Hx=-dir·Ey/H0 factor, Hy=dir·Ex */
+    var hxSign = -dir*s, hySign = dir;
+    hTxt="H(z,t) = "+(hySign>0?"ŷ":"−ŷ")+" "+H0s+" cos"+ph+" "+(hxSign>0?"+ x̂":"− x̂")+" "+H0s+" sin"+ph;
+  }
+  return {e:eTxt,h:hTxt};
+}
+function runCalc(){
+  var fVal=parseFloat($("calcF").value), mult=parseFloat($("calcFUnit").value);
+  var E0=parseFloat($("calcE0").value);
+  var dir=parseInt($("calcDir").value,10), pol=$("calcPol").value;
+  var steps=$("calcSteps"), expr=$("calcExpr");
+  if(!(fVal>0) || !(E0>0)){
+    steps.innerHTML="<li><span class='what'>Ingresa una frecuencia y una amplitud mayores que cero.</span></li>";
+    expr.innerHTML=""; return;
+  }
+  var f=fVal*mult, T=1/f, lam=C/f, om=2*Math.PI*f, beta=om/C;
+  var H0=E0/ETA0, B0=E0/C, Savg=E0*E0/(2*ETA0);
+  var rows=[
+    ["Periodo T = 1/f","1 / "+fmtFreq(f),fmtEng(T,"s",3)],
+    ["Longitud de onda λ = c/f",fmtSci(C,"",4).trim()+" / "+fmtFreq(f),fmtEng(lam,"m",4)],
+    ["Frecuencia angular ω = 2πf","2π · "+fmtFreq(f),fmtSci(om,"rad/s",3)],
+    ["Constante de fase β = ω/c = 2π/λ","2π / "+fmtEng(lam,"m",3),fmtSci(beta,"rad/m",3)],
+    ["Amplitud magnética H₀ = E₀/η₀",E0+" / 376.73",fmtEng(H0,"A/m",3)],
+    ["Amplitud B₀ = E₀/c",E0+" / "+fmtSci(C,"",3).trim(),fmtEng(B0,"T",3)],
+    ["Potencia media S_prom = E₀²/(2η₀)",E0+"² / (2·376.73)",fmtEng(Savg,"W/m²",3)]
+  ];
+  steps.innerHTML=rows.map(function(r){
+    return "<li><span class='what'>"+r[0]+"</span><span class='how'>"+r[1]+"</span><span class='res'>"+r[2]+"</span></li>";
+  }).join("");
+  var ex=expressions(f,E0,dir,pol);
+  expr.innerHTML="<span class='tag'>Expresiones completas (fase inicial 0, propagación en "+(dir>0?"+z":"−z")+"):</span>"+
+    ex.e+"<br>"+ex.h;
+}
+["calcF","calcFUnit","calcE0","calcDir","calcPol"].forEach(function(id){
+  $(id).addEventListener("input",runCalc);
+  $(id).addEventListener("change",runCalc);
+});
+$("exampleBtn").addEventListener("click",function(){
+  $("calcF").value=150; $("calcFUnit").value="1e6"; $("calcE0").value=6;
+  $("calcDir").value="1"; $("calcPol").value="x"; runCalc();
+});
+$("toSimBtn").addEventListener("click",function(){
+  var f=parseFloat($("calcF").value)*parseFloat($("calcFUnit").value);
+  var E0=parseFloat($("calcE0").value);
+  if(f>0){ state.logF=Math.max(6,Math.min(19,Math.log10(f))); $("freqRange").value=state.logF; }
+  if(E0>0){ state.E0=Math.max(0.5,Math.min(12,E0)); $("ampRange").value=state.E0; }
+  setDir(parseInt($("calcDir").value,10));
+  state.pol=$("calcPol").value; $("polSelect").value=state.pol;
+  updateSim();
+  document.getElementById("simulador").scrollIntoView({behavior:"smooth",block:"start"});
+});
+runCalc();
+
+/* ============ quiz ============ */
+var QUIZ=[
+ {q:"Una onda plana en el vacío tiene E₀ = 300 V/m. ¿Cuánto vale B₀?",
+  opts:["1.0 µT","300 T","0.80 A/m","90 µT"], a:0,
+  why:"B₀ = E₀/c = 300/(3×10⁸) = 1.0×10⁻⁶ T = 1.0 µT. La opción 0.80 A/m sería H₀ = E₀/η₀, no B₀."},
+ {q:"Si la frecuencia de la onda se duplica, ¿qué pasa con λ y con la velocidad?",
+  opts:["λ se duplica y v se duplica","λ se reduce a la mitad y v sigue siendo c","λ no cambia y v se duplica","λ se reduce a la mitad y v se reduce a la mitad"], a:1,
+  why:"λ = c/f: al duplicar f, λ se parte en dos. En el vacío no hay dispersión: v = c para todas las frecuencias."},
+ {q:"E oscila en +x y la onda viaja en +z. ¿Hacia dónde oscila H cuando E apunta en +x?",
+  opts:["En +x","En −y","En +y","En +z"], a:2,
+  why:"Debe cumplirse E × H en +z. Como x̂ × ŷ = ẑ, H apunta en +y. Esa terna derecha resuelve todas las preguntas de direcciones."},
+ {q:"¿Cuál es la impedancia intrínseca del vacío y qué relaciona?",
+  opts:["η₀ ≈ 377 Ω, relaciona E₀ con H₀","η₀ ≈ 377 Ω, relaciona E₀ con B₀","η₀ ≈ 120 Ω, relaciona E₀ con H₀","η₀ ≈ 50 Ω, como un cable coaxial"], a:0,
+  why:"η₀ = √(μ₀/ε₀) ≈ 376.73 Ω y E₀/H₀ = η₀. Con B la relación es otra: E₀/B₀ = c."},
+ {q:"En el vacío, ¿cómo están E y H en fase y cuánto se atenúa la onda?",
+  opts:["Desfasados 90° y α > 0","En fase y α = 0 (sin atenuación)","En contrafase y α = 0","En fase, pero α crece con f"], a:1,
+  why:"En una onda plana viajera en el vacío, E y H llegan al máximo a la vez y no hay pérdidas: α = 0, la amplitud no decae con la distancia (en onda plana ideal)."},
+ {q:"La expresión E = x̂ E₀ cos(ωt + βz) describe una onda que viaja…",
+  opts:["En +z","En −z","En +x","No viaja: es estacionaria"], a:1,
+  why:"Con signo +βz, para mantener la fase constante z debe disminuir cuando t crece: la onda viaja en −z. Con −βz viaja en +z."},
+ {q:"Con E₀ = 6 V/m en el vacío, ¿cuánto vale la potencia media por unidad de área, S_prom?",
+  opts:["95.5 mW/m²","47.8 mW/m²","2.26 W/m²","15.9 mW/m²"], a:1,
+  why:"S_prom = E₀²/(2η₀) = 36/(2·376.73) ≈ 0.0478 W/m² = 47.8 mW/m². Olvidar el factor ½ da el doble (95.5), el error clásico."}
+];
+var answered=0, correct=0;
+function renderQuiz(){
+  answered=0; correct=0; updateScore();
+  var box=$("quizBox"); box.innerHTML="";
+  QUIZ.forEach(function(item,qi){
+    var card=document.createElement("div"); card.className="quiz-q";
+    var html="<div class='qn'>PREGUNTA "+(qi+1)+" DE "+QUIZ.length+"</div><h3>"+item.q+"</h3><div class='opts'>";
+    item.opts.forEach(function(o,oi){
+      html+="<button class='opt' data-q='"+qi+"' data-o='"+oi+"'>"+String.fromCharCode(65+oi)+") "+o+"</button>";
+    });
+    html+="</div><div class='feedback' role='status'></div>";
+    card.innerHTML=html; box.appendChild(card);
+  });
+  box.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var qi=+btn.dataset.q, oi=+btn.dataset.o, item=QUIZ[qi];
+      var card=btn.closest(".quiz-q");
+      var opts=card.querySelectorAll(".opt");
+      opts.forEach(function(b){ b.disabled=true; });
+      opts[item.a].classList.add("correct");
+      var fb=card.querySelector(".feedback");
+      answered++;
+      if(oi===item.a){
+        correct++;
+        fb.className="feedback show ok";
+        fb.innerHTML="<b>Correcto.</b> "+item.why;
+      }else{
+        btn.classList.add("wrong");
+        fb.className="feedback show no";
+        fb.innerHTML="<b>No es esa.</b> "+item.why;
+      }
+      updateScore();
+    });
+  });
+}
+function updateScore(){
+  $("score").textContent=correct+" / "+QUIZ.length;
+  var msg="";
+  if(answered===QUIZ.length){
+    if(correct===QUIZ.length) msg="— tema dominado. A por el final.";
+    else if(correct>=5) msg="— muy bien; repasa las explicaciones de las que fallaste.";
+    else if(correct>=3) msg="— buen avance; vuelve al simulador y a los errores típicos.";
+    else msg="— repasa la teoría desde cero y reinténtalo.";
+  }
+  $("scoreMsg").textContent=msg;
+}
+$("resetQuiz").addEventListener("click",renderQuiz);
+renderQuiz();
+
+/* ============ formulario: descargar / copiar ============ */
+var SHEET=[
+"FORMULARIO — PROPAGACIÓN DE ONDAS EN EL VACÍO",
+"",
+"c = 1/sqrt(mu0·eps0) ≈ 2.998×10^8 m/s        velocidad en el vacío",
+"eta0 = sqrt(mu0/eps0) ≈ 376.73 Ω             impedancia intrínseca del vacío",
+"mu0 = 4π×10^-7 H/m · eps0 ≈ 8.854×10^-12 F/m",
+"",
+"c = f·λ        T = 1/f",
+"ω = 2πf        β = 2π/λ = ω/c   (en el vacío β = k)",
+"",
+"Onda plana en +z, polarización en x:",
+"  E(z,t) = x̂ E0 cos(ωt − βz)  V/m",
+"  H(z,t) = ŷ (E0/eta0) cos(ωt − βz)  A/m      (en fase con E)",
+"  En −z: cos(ωt + βz) y H invierte su sentido.",
+"",
+"E0/H0 = eta0 ≈ 377 Ω        E0/B0 = c        B = mu0·H",
+"S = E × H                    vector de Poynting (W/m²)",
+"S_prom = E0²/(2·eta0) = E0·H0/2",
+"u = eps0·E²  (instantánea)   <u> = ½·eps0·E0²   S_prom = c·<u>",
+"",
+"E ⊥ H ⊥ k (TEM) · α = 0 · v_p = v_g = c (sin dispersión)",
+"Ecuación de onda: ∇²E = mu0·eps0 ∂²E/∂t²",
+"",
+"Ejemplo: f = 150 MHz, E0 = 6 V/m → T = 6.67 ns, λ = 1.999 m ≈ 2.00 m,",
+"ω = 9.42×10^8 rad/s, β = 3.14 rad/m, H0 = 15.9 mA/m,",
+"B0 = 20 nT, S_prom = 47.8 mW/m²."
+].join("\n");
+$("downloadSheet").addEventListener("click",function(){
+  var blob=new Blob([SHEET],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="formulario-ondas-en-el-vacio.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+$("copySheet").addEventListener("click",function(){
+  function done(){ $("copyMsg").textContent="Formulario copiado. Pégalo donde quieras."; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHEET).then(done,function(){
+      $("copyMsg").textContent="No se pudo copiar automáticamente; usa el botón de descarga.";
+    });
+  }else{
+    $("copyMsg").textContent="Tu navegador no permite copiar aquí; usa el botón de descarga.";
+  }
+});
+
+/* ============ arranque ============ */
+resizeCanvas();
+setPlaying(state.playing);
+updateSim();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
