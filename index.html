@@ -1251,7 +1251,14 @@ $("toSimBtn").addEventListener("click",function(){
 runCalc();
 
 /* ============ quiz ============ */
-var QUIZ=[
+function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pickQuestions(bank,n){
+  return shuffleArr(bank).slice(0,Math.min(n,bank.length)).map(function(item){
+    var order=shuffleArr(item.opts.map(function(_,i){return i;}));
+    return {q:item.q,opts:order.map(function(i){return item.opts[i];}),a:order.indexOf(item.a),why:item.why};
+  });
+}
+var QUIZ_BANK=[
  {q:"Una onda plana en el vacío tiene E₀ = 300 V/m. ¿Cuánto vale B₀?",
   opts:["1.0 µT","300 T","0.80 A/m","90 µT"], a:0,
   why:"B₀ = E₀/c = 300/(3×10⁸) = 1.0×10⁻⁶ T = 1.0 µT. La opción 0.80 A/m sería H₀ = E₀/η₀, no B₀."},
@@ -1272,10 +1279,52 @@ var QUIZ=[
   why:"Con signo +βz, para mantener la fase constante z debe disminuir cuando t crece: la onda viaja en −z. Con −βz viaja en +z."},
  {q:"Con E₀ = 6 V/m en el vacío, ¿cuánto vale la potencia media por unidad de área, S_prom?",
   opts:["95.5 mW/m²","47.8 mW/m²","2.26 W/m²","15.9 mW/m²"], a:1,
-  why:"S_prom = E₀²/(2η₀) = 36/(2·376.73) ≈ 0.0478 W/m² = 47.8 mW/m². Olvidar el factor ½ da el doble (95.5), el error clásico."}
+  why:"S_prom = E₀²/(2η₀) = 36/(2·376.73) ≈ 0.0478 W/m² = 47.8 mW/m². Olvidar el factor ½ da el doble (95.5), el error clásico."},
+ {q:"Una onda en el vacío tiene f = 100 MHz. ¿Cuánto vale λ?",
+  opts:["0.33 m","3.0 m","30 m","300 m"], a:1,
+  why:"λ = c/f = (3×10⁸)/(100×10⁶) = 3.0 m. Es la longitud de onda de la radio FM."},
+ {q:"Con f = 150 MHz en el vacío, ¿cuánto vale β?",
+  opts:["0.5 rad/m","π ≈ 3.14 rad/m","9.42×10⁸ rad/m","2π rad/m"], a:1,
+  why:"λ = c/f = 2.0 m y β = 2π/λ = π ≈ 3.14 rad/m. El valor 9.42×10⁸ es ω, no β."},
+ {q:"Si E₀ = 376.73 V/m en el vacío, ¿cuánto vale H₀?",
+  opts:["0.001 A/m","1.0 A/m","376.73 A/m","1.26 µT"], a:1,
+  why:"H₀ = E₀/η₀ = 376.73/376.73 = 1.0 A/m. La opción en µT sería B₀, otra magnitud."},
+ {q:"¿Cuánto vale ω para f = 50 MHz?",
+  opts:["3.14×10⁸ rad/s","5.0×10⁷ rad/s","1.57×10⁸ rad/s","6.28×10⁸ rad/s"], a:0,
+  why:"ω = 2πf = 2π·50×10⁶ ≈ 3.14×10⁸ rad/s. Olvidar el 2π es el error típico."},
+ {q:"¿Qué se necesita para polarización circular?",
+  opts:["Una sola componente de E","Dos componentes de E de igual amplitud desfasadas 90°","E y H desfasados 90°","Que la onda viaje en −z"], a:1,
+  why:"La punta de E dibuja un círculo cuando Ex y Ey tienen igual amplitud y 90° de desfase entre sí. E y H siguen en fase."},
+ {q:"¿Hacia dónde apunta el vector de Poynting S = E × H?",
+  opts:["En la dirección de E","En la dirección de H","En la dirección de propagación de la onda","En dirección contraria a la propagación"], a:2,
+  why:"S indica el flujo de energía: apunta hacia donde viaja la onda. Por eso E × H define el sentido de propagación."},
+ {q:"En la onda plana en el vacío, la energía eléctrica y la magnética son…",
+  opts:["La eléctrica es el doble","La magnética es el doble","Iguales en todo instante","La magnética es cero"], a:2,
+  why:"u_e = ½ε₀E² y u_m = B²/(2μ₀) resultan iguales porque E = cB. La energía se reparte mitad y mitad."},
+ {q:"La velocidad c en el vacío se obtiene de…",
+  opts:["c = √(μ₀ε₀)","c = 1/√(μ₀ε₀)","c = μ₀/ε₀","c = √(ε₀/μ₀)"], a:1,
+  why:"De las ecuaciones de Maxwell sale c = 1/√(μ₀ε₀) ≈ 2.998×10⁸ m/s, la velocidad de la luz."},
+ {q:"Que la onda sea transversal (TEM) significa que…",
+  opts:["E y H tienen componente en la dirección de viaje","Ni E ni H tienen componente en la dirección de viaje","Solo E es perpendicular al viaje","La onda no transporta energía"], a:1,
+  why:"En la onda plana en el vacío, E ⊥ H ⊥ k: ningún campo apunta en la dirección de propagación."},
+ {q:"¿Cuál es el periodo de una onda de 2.45 GHz (Wi-Fi / microondas)?",
+  opts:["0.41 ns","4.1 ns","41 ns","2.45 ns"], a:0,
+  why:"T = 1/f = 1/(2.45×10⁹) ≈ 4.08×10⁻¹⁰ s = 0.41 ns."},
+ {q:"La relación entre B y H en el vacío es…",
+  opts:["B = ε₀H","B = μ₀H","H = μ₀B","B = H/c"], a:1,
+  why:"B = μ₀H, con μ₀ = 4π×10⁻⁷ H/m. Por eso E₀/H₀ = η₀ pero E₀/B₀ = c."},
+ {q:"La luz visible de λ = 600 nm tiene una frecuencia de…",
+  opts:["5×10¹² Hz","5×10¹⁴ Hz","5×10¹⁶ Hz","2×10⁶ Hz"], a:1,
+  why:"f = c/λ = (3×10⁸)/(600×10⁻⁹) = 5×10¹⁴ Hz. Es la misma onda que la radio, solo cambia f."},
+ {q:"E oscila en +y y la onda viaja en +z. Cuando E apunta en +y, H apunta en…",
+  opts:["+x","−x","+y","−z"], a:1,
+  why:"Debe cumplirse E × H en +z: ŷ × (−x̂) = +ẑ. Por tanto H apunta en −x."}
+
 ];
+var QUIZ=[];
 var answered=0, correct=0;
 function renderQuiz(){
+  QUIZ=pickQuestions(QUIZ_BANK,7);
   answered=0; correct=0; updateScore();
   var box=$("quizBox"); box.innerHTML="";
   QUIZ.forEach(function(item,qi){
@@ -1651,7 +1700,7 @@ function setRTPlaying(p){
 $("rtPlayBtn").addEventListener("click",function(){ setRTPlaying(!rt.playing); });
 
 /* mini-quiz de reflexión */
-var RTQUIZ=[
+var RTQUIZ_BANK=[
  {q:"Una onda en el aire (η₁ = 376.73 Ω) incide normalmente sobre un dieléctrico con ε<sub>r2</sub> = 9, μ<sub>r2</sub> = 1. ¿Cuánto vale Γ?",
   opts:["+0.5","−0.5","−0.25","0"], a:1,
   why:"η₂ = η₀/√9 = 125.58 Ω. Γ = (125.58 − 376.73)/(125.58 + 376.73) = −0.5. El signo negativo indica inversión de fase de 180° en la reflejada."},
@@ -1660,10 +1709,34 @@ var RTQUIZ=[
   why:"τ<sub>E</sub> es de amplitud, no de potencia. T = (η₁/η₂)|τ<sub>E</sub>|² = 3·0.25 = 75 %, que también sale de T = 1 − |Γ|² = 1 − 0.25."},
  {q:"El medio 2 tiene ε<sub>r2</sub> = 4 y μ<sub>r2</sub> = 4. ¿Qué ocurre en la interfaz?",
   opts:["Se refleja el 25 % de la potencia","Γ = −1, como un conductor perfecto","No hay reflexión: Γ = 0, pero la onda se frena a c/4","τ<sub>E</sub> = 2 y se duplica la potencia"], a:2,
-  why:"η₂ = η₀√(μ<sub>r2</sub>/ε<sub>r2</sub>) = η₀√(4/4) = η₁, así que Γ = 0 y τ<sub>E</sub> = 1. Pero n = √(ε<sub>r</sub>μ<sub>r</sub>) = 4: v₂ = c/4 y λ₂ = λ₀/4. Acoplamiento de impedancia no significa mismo medio."}
+  why:"η₂ = η₀√(μ<sub>r2</sub>/ε<sub>r2</sub>) = η₀√(4/4) = η₁, así que Γ = 0 y τ<sub>E</sub> = 1. Pero n = √(ε<sub>r</sub>μ<sub>r</sub>) = 4: v₂ = c/4 y λ₂ = λ₀/4. Acoplamiento de impedancia no significa mismo medio."},
+ {q:"Una onda incide normalmente sobre un conductor perfecto (PEC). ¿Cuánto vale Γ?",
+  opts:["0","+1","−1","−0.5"], a:2,
+  why:"En el PEC η₂ = 0, así que Γ = (0 − η₁)/(0 + η₁) = −1: reflexión total con inversión de fase y E total nulo en la superficie."},
+ {q:"Si η₂ > η₁, el coeficiente de reflexión Γ es…",
+  opts:["Negativo, con inversión de fase","Positivo, sin inversión de fase","Siempre cero","Mayor que 1"], a:1,
+  why:"Γ = (η₂ − η₁)/(η₂ + η₁): si η₂ > η₁ el numerador es positivo y la reflejada no se invierte."},
+ {q:"Aire → dieléctrico con ε<sub>r2</sub> = 4, μ<sub>r2</sub> = 1, incidencia normal. ¿Cuánto vale Γ?",
+  opts:["−1/3","−0.5","+1/3","−0.25"], a:0,
+  why:"η₂ = η₀/√4 = η₀/2. Γ = (0.5 − 1)/(0.5 + 1) = −1/3 ≈ −0.333."},
+ {q:"Si |Γ| = 0.5, ¿qué porcentaje de la potencia se refleja?",
+  opts:["50 %","25 %","75 %","5 %"], a:1,
+  why:"R = |Γ|² = 0.25, es decir 25 % de la potencia. Γ es de amplitud; la potencia va con el cuadrado."},
+ {q:"La relación entre τ<sub>E</sub> y Γ en incidencia normal es…",
+  opts:["τ<sub>E</sub> = 1 − Γ","τ<sub>E</sub> = 1 + Γ","τ<sub>E</sub> = Γ²","τ<sub>E</sub> = 1/Γ"], a:1,
+  why:"Por continuidad de E tangencial en la interfaz: 1 + Γ = τ<sub>E</sub>. Con Γ = −0.5 sale τ<sub>E</sub> = 0.5."},
+ {q:"Al pasar del vacío a un medio con ε<sub>r2</sub> = 9, μ<sub>r2</sub> = 1, la longitud de onda…",
+  opts:["No cambia","Se triplica","Se reduce a λ₀/3","Se reduce a λ₀/9"], a:2,
+  why:"La frecuencia no cambia, pero v₂ = c/√9 = c/3, así que λ₂ = v₂/f = λ₀/3."},
+ {q:"Con |Γ| = 0.5, ¿cuánto vale la ROE (relación de onda estacionaria)?",
+  opts:["1.5","2","3","∞"], a:2,
+  why:"ROE = (1 + |Γ|)/(1 − |Γ|) = 1.5/0.5 = 3. Sin reflexión |Γ| = 0 y ROE = 1."}
+
 ];
+var RTQUIZ=[];
 var rtAnswered=0, rtCorrect=0;
 function renderRTQuiz(){
+  RTQUIZ=pickQuestions(RTQUIZ_BANK,3);
   rtAnswered=0; rtCorrect=0; updateRTScore();
   var box=$("rtQuizBox"); box.innerHTML="";
   RTQUIZ.forEach(function(item,qi){
