@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Propagación de ondas en el vacío</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,22 @@
   --h:#f472b6; --h-dim:rgba(244,114,182,.13);
   --s:#a3e635; --amber:#fbbf24; --ok:#34d399; --bad:#fb7185;
   --radius:16px;
+  --nav-bg:rgba(6,11,22,.88);
+  --stage-bg:#081020; --stage-bg2:#0b1626;
+  --tot:#ffffff;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f4f7fc; --bg2:#eaf0f9; --panel:#ffffff; --panel2:#eef3fb;
+  --line:#b9c9e2; --line-soft:#d3deef;
+  --text:#12233d; --muted:#3d5478; --faint:#5d7396;
+  --e:#0369a1; --e-dim:rgba(3,105,161,.12);
+  --h:#be185d; --h-dim:rgba(190,24,93,.10);
+  --s:#4d7c0f; --amber:#b45309; --ok:#047857; --bad:#be123c;
+  --nav-bg:rgba(244,247,252,.9);
+  --stage-bg:#ffffff; --stage-bg2:#e8f0fa;
+  --tot:#12233d;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -44,7 +60,7 @@ sub,sup{font-size:.68em;line-height:0}
 /* ---------- navegación ---------- */
 nav{
   position:sticky;top:0;z-index:50;
-  background:rgba(6,11,22,.88);backdrop-filter:blur(10px);
+  background:var(--nav-bg);backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line-soft);
 }
 nav .wrap{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding-top:8px;padding-bottom:8px}
@@ -97,7 +113,7 @@ p{max-width:52em}
 .playbtn{background:var(--e);color:#04222b;border:0;font-weight:700;padding:9px 20px;border-radius:999px;min-height:42px}
 .playbtn:hover{filter:brightness(1.1)}
 canvas.stage{width:100%;height:420px;display:block;background:
-  radial-gradient(700px 300px at 50% 45%, rgba(34,211,238,.06), transparent 65%), #081020;
+  radial-gradient(700px 300px at 50% 45%, rgba(34,211,238,.06), transparent 65%), var(--stage-bg);
   border:1px solid var(--line-soft);border-radius:14px}
 @media(max-width:640px){
   canvas.stage{height:320px}
@@ -134,6 +150,21 @@ select,input[type=number],input[type=text]{
 .ro .v{font-family:"IBM Plex Mono",monospace;font-size:1.06rem;font-weight:600;margin-top:1px;word-break:break-word}
 .ro.hl-e{border-color:rgba(34,211,238,.45)} .ro.hl-h{border-color:rgba(244,114,182,.45)}
 .ro.hl-s{border-color:rgba(163,230,53,.4)}
+
+/* ---------- reflexión y transmisión ---------- */
+.sw-inc{background:var(--e)} .sw-ref{background:var(--amber)}
+.sw-tra{background:var(--s)} .sw-tot{background:var(--tot)}
+canvas.stage.rt{background:linear-gradient(90deg,var(--stage-bg) 0 46%,var(--stage-bg2) 46% 100%)}
+.ro .v small{display:block;font-size:.78rem;color:var(--muted);font-weight:500;margin-top:1px}
+.powerbar{display:flex;height:30px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin-top:16px;font-size:.86rem;font-weight:700}
+.powerbar .pr{background:rgba(251,191,36,.85);color:#2b1d02;display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden;transition:width .25s ease}
+.powerbar .pt{background:rgba(163,230,53,.85);color:#1c2b02;display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden;transition:width .25s ease}
+.phase-note{margin-top:14px;background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:13px 16px;font-size:.96rem;color:var(--muted)}
+.phase-note b{color:var(--text)}
+input[type=range]:disabled{opacity:.35}
+.rt-expr{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  font-family:"IBM Plex Serif",Georgia,serif;font-size:1.04rem;line-height:1.85;overflow-wrap:break-word}
+@media(max-width:560px){.rt-expr{font-size:.97rem}}
 
 /* ---------- teoría ---------- */
 .eq{background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;
@@ -260,11 +291,13 @@ footer p{margin:0}
   <div class="wrap">
     <a class="brand" href="#inicio">Ondas en el <span>vacío</span></a>
     <a href="#simulador">Simulador</a>
+    <a href="#reflexion">Reflexión</a>
     <a href="#teoria">Teoría</a>
     <a href="#espectro">Espectro</a>
     <a href="#calculadora">Calculadora</a>
     <a href="#quiz">Quiz</a>
     <a href="#formulario">Formulario</a>
+    <button id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" style="margin-left:auto;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:600;min-height:38px;cursor:pointer">Modo claro</button>
   </div>
 </nav>
 
@@ -372,6 +405,151 @@ footer p{margin:0}
       <div class="ro"><div class="k">v_p = v_g</div><div class="v">c (siempre)</div></div>
     </div>
   </div>
+</section>
+
+<!-- ================= REFLEXIÓN Y TRANSMISIÓN ================= -->
+<section id="reflexion">
+  <h2>Reflexión y transmisión en incidencia normal</h2>
+  <p class="sub">Hasta aquí la onda viajaba por el vacío sin encontrar nada. Ahora llega perpendicularmente (<em>incidencia normal</em>) a la frontera con otro medio en <span class="math">z = 0</span>: una parte <strong style="color:var(--amber)">se refleja</strong> de vuelta al medio 1 y otra parte <strong style="color:var(--s)">se transmite</strong> al medio 2, donde viaja más lento y con λ más corta. El preset inicial es tu ejercicio: aire → ε<sub>r2</sub> = 9, μ<sub>r2</sub> = 1, E<sub>i0</sub> = 20 V/m.</p>
+
+  <div class="sim-shell">
+    <div class="sim-top">
+      <div class="tabs" role="group" aria-label="Campos a mostrar">
+        <button id="rtModeE" aria-pressed="true">Campo E</button>
+        <button id="rtModeH" aria-pressed="false">Campo H</button>
+        <button id="rtModeBoth" aria-pressed="false">Ambos</button>
+      </div>
+      <button class="playbtn" id="rtPlayBtn" aria-pressed="true">⏸ Pausar</button>
+    </div>
+
+    <canvas class="stage rt" id="rtStage" role="img" aria-label="Animación de reflexión y transmisión: una onda incidente llega a la interfaz en z igual a cero, una parte se refleja hacia la izquierda y otra se transmite hacia la derecha con longitud de onda más corta"></canvas>
+
+    <p class="sim-note">Animación esquemática y ralentizada: la escala de λ se ajusta para poder ver las tres ondas. En el medio 1 la curva total es la <b>suma</b> incidente + reflejada: una onda parcialmente estacionaria (fíjate en que sus máximos y mínimos no se desplazan, solo «respiran»). En modo «Ambos», <b>E</b> va en trazo continuo y <b>H</b> en trazo punteado, cada uno normalizado a su amplitud incidente.</p>
+
+    <div class="legend" style="margin-top:12px" aria-hidden="true">
+      <span><i class="sw-inc"></i>Incidente E<sub>i</sub> →</span>
+      <span><i class="sw-ref"></i>← Reflejada E<sub>r</sub></span>
+      <span><i class="sw-tra"></i>Transmitida E<sub>t</sub> →</span>
+      <span><i class="sw-tot"></i>Total en el medio 1</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctl">
+        <span class="lab">Caso / material del medio 2</span>
+        <div class="presets" id="rtPresets" role="group" aria-label="Casos predefinidos">
+          <button class="chip" data-case="ejercicio" aria-pressed="true">Tu ejercicio · ε<sub>r</sub>=9</button>
+          <button class="chip" data-case="sininterfaz" aria-pressed="false">Sin interfaz · ε<sub>r</sub>=1</button>
+          <button class="chip" data-case="vidrio" aria-pressed="false">Vidrio · ε<sub>r</sub>≈2.25</button>
+          <button class="chip" data-case="agua" aria-pressed="false">Agua · ε<sub>r</sub>≈81</button>
+          <button class="chip" data-case="pec" aria-pressed="false">Conductor perfecto (PEC)</button>
+        </div>
+        <p style="color:var(--faint);font-size:.87rem;margin:9px 0 0" id="rtCaseNote">Aire (medio 1) contra un dieléctrico con ε<sub>r2</sub> = 9 y μ<sub>r2</sub> = 1, sin pérdidas.</p>
+      </div>
+
+      <div class="ctl">
+        <label for="rtErRange">ε<sub>r2</sub> del medio 2: <span class="val" id="rtErVal">9.00</span></label>
+        <input type="range" id="rtErRange" min="0" max="1.9085" step="0.001" value="0.9542">
+        <label for="rtMurRange" style="margin-top:8px">μ<sub>r2</sub> del medio 2: <span class="val" id="rtMurVal">1.00</span></label>
+        <input type="range" id="rtMurRange" min="1" max="4" step="0.05" value="1">
+      </div>
+
+      <div class="ctl">
+        <label for="rtEiRange">Amplitud incidente E<sub>i0</sub>: <span class="val" id="rtEiVal">20.0 V/m</span></label>
+        <input type="range" id="rtEiRange" min="1" max="40" step="0.5" value="20">
+        <label for="rtFreqRange" style="margin-top:8px">Frecuencia f: <span class="val" id="rtFreqVal">100 MHz</span></label>
+        <input type="range" id="rtFreqRange" min="6" max="10" step="0.01" value="8">
+      </div>
+
+      <div class="ctl">
+        <span class="lab">Curvas visibles</span>
+        <div class="presets" role="group" aria-label="Curvas visibles">
+          <button class="chip" id="rtShowComp" aria-pressed="true">Componentes E<sub>i</sub>, E<sub>r</sub>, E<sub>t</sub></button>
+          <button class="chip" id="rtShowTot" aria-pressed="true">Total en el medio 1</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <label for="rtSpeedRange">Velocidad de la animación: <span class="val" id="rtSpeedVal">1.0×</span></label>
+        <input type="range" id="rtSpeedRange" min="0.1" max="2.5" step="0.1" value="1">
+      </div>
+
+      <div class="ctl">
+        <span class="lab">Medio 1 (izquierda)</span>
+        <div class="val mono" style="font-size:1rem">Vacío / aire · ε<sub>r1</sub>=1, μ<sub>r1</sub>=1</div>
+        <div style="color:var(--faint);font-size:.9rem">η<sub>1</sub> = η<sub>0</sub> = 376.73 Ω · v<sub>1</sub> = c</div>
+      </div>
+    </div>
+
+    <div class="phase-note" id="rtPhaseNote" aria-live="polite"></div>
+
+    <div class="readouts" aria-label="Valores de reflexión y transmisión calculados en vivo">
+      <div class="ro"><div class="k">η₁ = η₀√(μr1/εr1)</div><div class="v" id="rtEta1">—</div></div>
+      <div class="ro"><div class="k">η₂ = η₀√(μr2/εr2)</div><div class="v" id="rtEta2">—</div></div>
+      <div class="ro hl-e"><div class="k">Γ = (η₂−η₁)/(η₂+η₁)</div><div class="v" id="rtGamma">—</div></div>
+      <div class="ro hl-s"><div class="k">τ_E = 2η₂/(η₂+η₁) = 1+Γ</div><div class="v" id="rtTau">—</div></div>
+      <div class="ro"><div class="k">E_r0 = Γ·E_i0</div><div class="v" id="rtEr0">—</div></div>
+      <div class="ro"><div class="k">E_t0 = τ_E·E_i0</div><div class="v" id="rtEt0">—</div></div>
+      <div class="ro"><div class="k">R = |Γ|² (potencia refl.)</div><div class="v" id="rtR">—</div></div>
+      <div class="ro"><div class="k">T = 1−R (potencia transm.)</div><div class="v" id="rtT">—</div></div>
+      <div class="ro"><div class="k">v₂ = c/√(εr2·μr2)</div><div class="v" id="rtV2">—</div></div>
+      <div class="ro"><div class="k">λ₀ = c/f (medio 1)</div><div class="v" id="rtLam0">—</div></div>
+      <div class="ro"><div class="k">λ₂ = λ₀/√(εr2·μr2)</div><div class="v" id="rtLam2">—</div></div>
+      <div class="ro"><div class="k">ROE = (1+|Γ|)/(1−|Γ|)</div><div class="v" id="rtRoe">—</div></div>
+      <div class="ro"><div class="k">β₁ = ω/c</div><div class="v" id="rtBeta1">—</div></div>
+      <div class="ro"><div class="k">β₂ = ω/v₂</div><div class="v" id="rtBeta2">—</div></div>
+      <div class="ro hl-h"><div class="k">H_i0 = E_i0/η₁</div><div class="v" id="rtHi0">—</div></div>
+      <div class="ro hl-h"><div class="k">H_t0 = E_t0/η₂</div><div class="v" id="rtHt0">—</div></div>
+    </div>
+
+    <div class="powerbar" role="img" id="rtPowerBar" aria-label="Reparto de potencia entre reflejada y transmitida">
+      <div class="pr" id="rtPowerR" style="width:25%">R = 25%</div>
+      <div class="pt" id="rtPowerT" style="width:75%">T = 75%</div>
+    </div>
+    <p class="sim-note">Reparto de la potencia incidente (medios sin pérdidas): R + T = 1 siempre. Ojo: T <em>no</em> es |τ<sub>E</sub>|²; la fórmula correcta es T = (η<sub>1</sub>/η<sub>2</sub>)|τ<sub>E</sub>|² = 1 − R.</p>
+
+    <h3 style="margin-top:22px">Expresiones con tus números</h3>
+    <div class="rt-expr" id="rtExpr"></div>
+  </div>
+
+  <h3>¿De dónde salen Γ y τ? Las condiciones de frontera</h3>
+  <p>En la interfaz no hay cargas ni corrientes superficiales (dieléctricos sin pérdidas), así que las componentes tangenciales de <b>E</b> y de <b>H</b> deben ser <strong>continuas</strong>: el valor justo a la izquierda de z = 0 tiene que igualar el valor justo a la derecha. Eso da dos ecuaciones, y de ellas salen los dos coeficientes.</p>
+  <ol class="steps">
+    <li><b>Continuidad de E tangencial</b>
+      <p>E<sub>i0</sub> + E<sub>r0</sub> = E<sub>t0</sub> &nbsp;→&nbsp; dividiendo entre E<sub>i0</sub>: &nbsp;<span class="math">1 + Γ = τ<sub>E</sub></span>. Por eso τ<sub>E</sub> y Γ no son independientes.</p></li>
+    <li><b>Continuidad de H tangencial</b>
+      <p>La reflejada viaja en −z, así que su <b>H</b> apunta al revés: (E<sub>i0</sub> − E<sub>r0</sub>)/η<sub>1</sub> = E<sub>t0</sub>/η<sub>2</sub> &nbsp;→&nbsp; <span class="math">(1 − Γ)/η<sub>1</sub> = τ<sub>E</sub>/η<sub>2</sub></span>. Aquí es donde la gente pierde el signo: el menos viene de la dirección de viaje, no de Γ.</p></li>
+    <li><b>Se despejan Γ y τ<sub>E</sub></b>
+      <p><span class="math">Γ = (η<sub>2</sub> − η<sub>1</sub>)/(η<sub>2</sub> + η<sub>1</sub>)</span> &nbsp;y&nbsp; <span class="math">τ<sub>E</sub> = 2η<sub>2</sub>/(η<sub>2</sub> + η<sub>1</sub>) = 1 + Γ</span>. Todo depende solo del contraste de impedancias η = √(μ/ε) = η<sub>0</sub>√(μ<sub>r</sub>/ε<sub>r</sub>), no de la amplitud ni (en medios no dispersivos) de la frecuencia.</p></li>
+    <li><b>Tu ejercicio, paso a paso</b>
+      <p>η<sub>2</sub> = 376.73/√9 = 125.58 Ω. Entonces Γ = (125.58 − 376.73)/(125.58 + 376.73) = −0.5 y τ<sub>E</sub> = 0.5. Con E<sub>i0</sub> = 20 V/m: E<sub>r0</sub> = −10 V/m (invertida) y E<sub>t0</sub> = 10 V/m. Potencia: R = 25 % reflejada, T = 75 % transmitida. Además v<sub>2</sub> = c/3, λ<sub>2</sub> = λ<sub>0</sub>/3 y la ROE en el medio 1 vale (1+0.5)/(1−0.5) = 3.</p></li>
+  </ol>
+
+  <h3>El signo de Γ lo dice todo</h3>
+  <div class="props">
+    <div class="prop"><b>Γ &lt; 0: inversión de fase (180°)</b><p>Cuando η<sub>2</sub> &lt; η<sub>1</sub> (lo típico al entrar a un dieléctrico con ε<sub>r</sub> &gt; 1), la onda reflejada vuelve «patas arriba»: donde la incidente tenía una cresta en la interfaz, la reflejada tiene un valle. Es el caso de tu ejercicio (Γ = −0.5) y, llevado al extremo, del conductor perfecto (Γ = −1).</p></div>
+    <div class="prop"><b>Γ &gt; 0: sin inversión</b><p>Cuando η<sub>2</sub> &gt; η<sub>1</sub> (p. ej. μ<sub>r2</sub> grande, o al salir del dieléctrico al aire), la reflejada conserva el signo de la incidente. Prueba μ<sub>r2</sub> = 4 con ε<sub>r2</sub> = 1 en el simulador y mira el signo cambiar.</p></div>
+    <div class="prop"><b>Γ = 0: no hay reflexión</b><p>Si η<sub>2</sub> = η<sub>1</sub> los medios están «acoplados en impedancia»: τ<sub>E</sub> = 1 y toda la potencia se transmite, aunque ε<sub>r</sub> y μ<sub>r</sub> por separado sean distintos (p. ej. ε<sub>r2</sub> = μ<sub>r2</sub> = 4: misma η, pero v<sub>2</sub> = c/4). Es el principio de los recubrimientos antirreflejantes.</p></div>
+    <div class="prop"><b>Conductor perfecto (PEC): Γ = −1</b><p>En un PEC ideal η<sub>2</sub> = 0: τ<sub>E</sub> = 0, nada se transmite (R = 100 %) y el E total en la superficie es exactamente cero. Incidente + reflejada forman una onda estacionaria pura, con nodos de E cada λ/2. Pruébalo con el botón PEC y observa la curva total clavada en cero en z = 0.</p></div>
+    <div class="prop"><b>La frecuencia no cambia; λ y v sí</b><p>Al cruzar la interfaz, f es la misma en ambos medios (la frontera oscila a un solo ritmo), pero v<sub>2</sub> = c/√(ε<sub>r2</sub>μ<sub>r2</sub>) baja, así que λ<sub>2</sub> = v<sub>2</sub>/f se acorta y β<sub>2</sub> crece. Por eso la transmitida se ve «apretada» en la animación.</p></div>
+    <div class="prop"><b>Onda parcialmente estacionaria y ROE</b><p>En el medio 1, incidente y reflejada se suman: el E total oscila entre E<sub>i0</sub>(1+|Γ|) y E<sub>i0</sub>(1−|Γ|). La razón entre máximo y mínimo es la ROE (SWR) = (1+|Γ|)/(1−|Γ|). Con Γ = −0.5: máximo 30 V/m, mínimo 10 V/m, ROE = 3.</p></div>
+  </div>
+
+  <h3>Errores típicos en este tema</h3>
+  <ul class="errors">
+    <li><b>Confundir τ<sub>E</sub> con el coeficiente de potencia.</b> τ<sub>E</sub> = 0.5 significa que la amplitud transmitida es la mitad, no que pase el 25 % de la potencia. La potencia transmitida es T = (η<sub>1</sub>/η<sub>2</sub>)|τ<sub>E</sub>|² = 75 % en tu ejercicio.</li>
+    <li><b>Olvidar el signo de Γ.</b> E<sub>r0</sub> = Γ·E<sub>i0</sub> = −10 V/m, no +10. El signo menos es la inversión de fase de 180°, y es justo lo que hace que E total en la interfaz sea 20 − 10 = 10 = E<sub>t0</sub>.</li>
+    <li><b>Usar ε<sub>r</sub> donde va √ε<sub>r</sub>.</b> η<sub>2</sub> = η<sub>0</sub>/√ε<sub>r2</sub> = 376.73/3 = 125.58 Ω, no 376.73/9. La raíz aparece en η, en v y en λ.</li>
+    <li><b>Creer que τ<sub>E</sub> no puede pasar de 1.</b> Sí puede: si η<sub>2</sub> &gt; η<sub>1</sub>, τ<sub>E</sub> se acerca a 2. No viola la conservación de energía porque la potencia lleva el factor η<sub>1</sub>/η<sub>2</sub>.</li>
+    <li><b>Cambiar la frecuencia en el medio 2.</b> f se conserva; lo que cambian son v, λ y β.</li>
+    <li><b>Sumar H sin invertir la reflejada.</b> H<sub>r</sub> lleva signo contrario por viajar en −z: por eso en la interfaz H total es (E<sub>i0</sub> − E<sub>r0</sub>)/η<sub>1</sub>, y con Γ negativo H en la frontera es <em>mayor</em> que el incidente.</li>
+  </ul>
+
+  <h3>Mini-quiz de reflexión</h3>
+  <div class="scorebar">
+    <div>Aciertos: <span class="big" id="rtScore">0 / 3</span> <span style="color:var(--muted)" id="rtScoreMsg"></span></div>
+    <button class="btn" id="rtResetQuiz">Reiniciar mini-quiz</button>
+  </div>
+  <div id="rtQuizBox"></div>
 </section>
 
 <!-- ================= TEORÍA ================= -->
@@ -565,6 +743,10 @@ footer p{margin:0}
       <div class="frow2"><span class="math">∇²<b>E</b> = μ₀ε₀ ∂²<b>E</b>/∂t²</span><span>ecuación de onda</span></div>
       <div class="frow2"><span class="math">α = 0, &nbsp;v_p = v_g = c</span><span>sin atenuación ni dispersión</span></div>
       <div class="frow2"><span class="math">cos(ωt + βz) → viaja en −z</span><span>ojo con el signo</span></div>
+      <div class="frow2"><span class="math">η = η₀√(μ<sub>r</sub>/ε<sub>r</sub>), &nbsp;v = c/√(ε<sub>r</sub>μ<sub>r</sub>)</span><span>en un medio sin pérdidas</span></div>
+      <div class="frow2"><span class="math">Γ = (η₂−η₁)/(η₂+η₁), &nbsp;τ<sub>E</sub> = 1+Γ</span><span>reflexión y transmisión (inc. normal)</span></div>
+      <div class="frow2"><span class="math">R = |Γ|², &nbsp;T = 1−R = (η₁/η₂)|τ<sub>E</sub>|²</span><span>potencia reflejada / transmitida</span></div>
+      <div class="frow2"><span class="math">ROE = (1+|Γ|)/(1−|Γ|)</span><span>onda parcialmente estacionaria</span></div>
     </div>
     <div class="sheet-actions">
       <button class="btn primary" id="downloadSheet">Descargar formulario (.txt)</button>
@@ -594,7 +776,7 @@ function fmtEng(v, unit, sig){
   if(!isFinite(v) || v===0) return "0 " + unit;
   var a = Math.abs(v);
   for(var i=0;i<PREFIX.length;i++){
-    if(a >= PREFIX[i][0]*0.9995 || i===PREFIX.length-1){
+    if(a >= PREFIX[i][0]*0.995 || i===PREFIX.length-1){
       var scaled = v/PREFIX[i][0];
       var txt = scaled.toPrecision(sig);
       if(txt.indexOf("e")>=0) txt = scaled.toFixed(2);
@@ -690,7 +872,7 @@ function arrow(x1,y1,x2,y2,color,width,alpha){
   }
   ctx.restore();
 }
-var COL_E="#22d3ee", COL_H="#f472b6", COL_S="#a3e635", COL_AXIS="#5b729c", COL_TXT="#a3b6d4";
+var COL_E="#22d3ee", COL_H="#f472b6", COL_S="#a3e635", COL_AXIS="#5b729c", COL_TXT="#a3b6d4", COL_TOT="#ffffff";
 
 function draw3D(){
   var padL=64, padR=54, axisY=CH*0.52;
@@ -868,6 +1050,7 @@ function frame(ts){
   if(state.playing) state.phase += dt*2.6*state.speed;
   ctx.clearRect(0,0,CW,CH);
   if(state.view==="3d") draw3D(); else draw2D();
+  drawRT(dt);
   requestAnimationFrame(frame);
 }
 
@@ -1153,7 +1336,16 @@ var SHEET=[
 "",
 "Ejemplo: f = 150 MHz, E0 = 6 V/m → T = 6.67 ns, λ = 1.999 m ≈ 2.00 m,",
 "ω = 9.42×10^8 rad/s, β = 3.14 rad/m, H0 = 15.9 mA/m,",
-"B0 = 20 nT, S_prom = 47.8 mW/m²."
+"B0 = 20 nT, S_prom = 47.8 mW/m².",
+"",
+"REFLEXIÓN Y TRANSMISIÓN (incidencia normal, sin pérdidas)",
+"eta = eta0·sqrt(mu_r/eps_r)      v = c/sqrt(eps_r·mu_r)",
+"Γ = (eta2 − eta1)/(eta2 + eta1)  tau_E = 2·eta2/(eta2 + eta1) = 1 + Γ",
+"Er0 = Γ·Ei0 (signo = fase)       Et0 = tau_E·Ei0",
+"R = |Γ|²      T = 1 − R = (eta1/eta2)·|tau_E|²      R + T = 1",
+"ROE = (1+|Γ|)/(1−|Γ|)            PEC: Γ = −1, tau_E = 0",
+"Ejemplo: aire → eps_r2=9: eta2=125.58 Ω, Γ=−0.5, tau_E=0.5,",
+"Ei0=20 V/m → Er0=−10 V/m, Et0=10 V/m, R=25 %, T=75 %, ROE=3."
 ].join("\n");
 $("downloadSheet").addEventListener("click",function(){
   var blob=new Blob([SHEET],{type:"text/plain;charset=utf-8"});
@@ -1174,11 +1366,363 @@ $("copySheet").addEventListener("click",function(){
   }
 });
 
+/* ============ reflexión y transmisión ============ */
+var rt = {
+  Ei: 20, logF: 8, er: 9, mur: 1, pec: false,
+  playing: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  speed: 1, mode: "E", showComp: true, showTot: true, phase: 0, caseName: "ejercicio"
+};
+var rtCanvas = $("rtStage"), rtCtx = rtCanvas.getContext("2d");
+var RTW = 0, RTH = 0;
+function resizeRTCanvas(){
+  var r = rtCanvas.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  RTW = r.width; RTH = r.height;
+  rtCanvas.width = Math.round(RTW*dpr); rtCanvas.height = Math.round(RTH*dpr);
+  rtCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize", resizeRTCanvas);
+
+function rtCalc(){
+  var f = Math.pow(10, rt.logF), lam0 = C/f, om = 2*Math.PI*f, beta1 = om/C;
+  var eta1 = ETA0;
+  if(rt.pec){
+    return {f:f, lam0:lam0, om:om, beta1:beta1, eta1:eta1, eta2:0,
+      Gamma:-1, tau:0, Er:-rt.Ei, Et:0, R:1, T:0, n:null, v2:null,
+      lam2:null, beta2:null, roe:Infinity, Hi:rt.Ei/eta1, Ht:2*rt.Ei/eta1};
+  }
+  var eta2 = ETA0*Math.sqrt(rt.mur/rt.er);
+  var Gamma = (eta2-eta1)/(eta2+eta1);
+  var tau = 2*eta2/(eta2+eta1);
+  var n = Math.sqrt(rt.er*rt.mur);
+  return {f:f, lam0:lam0, om:om, beta1:beta1, eta1:eta1, eta2:eta2,
+    Gamma:Gamma, tau:tau, Er:Gamma*rt.Ei, Et:tau*rt.Ei,
+    R:Gamma*Gamma, T:1-Gamma*Gamma, n:n, v2:C/n, lam2:lam0/n,
+    beta2:n*beta1, roe:(1+Math.abs(Gamma))/(1-Math.abs(Gamma)),
+    Hi:rt.Ei/eta1, Ht:tau*rt.Ei/eta2};
+}
+
+var COL_REF = "#fbbf24";
+function drawRT(dt){
+  if(!RTW || !RTH) return;
+  if(rt.playing) rt.phase += dt*2.6*rt.speed;
+  var c = rtCalc(), g = rtCtx;
+  g.clearRect(0,0,RTW,RTH);
+  var padL=34, padR=34, x0=RTW*0.46, midY=RTH*0.55;
+  var wL=x0-padL, wR=RTW-padR-x0;
+  var nEff = rt.pec ? 1 : c.n;
+  var cycles1 = Math.max(0.45, Math.min(1.6, 3.6/Math.max(1,nEff)));
+  var cycles2 = cycles1*nEff*(wR/wL);
+  var k1 = 2*Math.PI*cycles1, k2 = 2*Math.PI*cycles2;
+  var maxAmp = 1+Math.abs(c.Gamma);
+  if(rt.mode!=="E") maxAmp = Math.max(maxAmp, Math.abs(1-c.Gamma));
+  if(rt.mode!=="H") maxAmp = Math.max(maxAmp, Math.abs(c.tau));
+  var amp = (RTH/2-52)/Math.max(1,maxAmp);
+  if(amp<30) amp=30;
+
+  /* fondo medio 2 / PEC */
+  if(rt.pec){
+    g.fillStyle="rgba(251,191,36,.07)"; g.fillRect(x0,0,RTW-x0,RTH);
+    g.strokeStyle="rgba(251,191,36,.35)"; g.lineWidth=1.2;
+    for(var hx=x0+8; hx<RTW+ RTH; hx+=22){
+      g.beginPath(); g.moveTo(hx,0); g.lineTo(hx-RTH*0.5,RTH); g.stroke();
+    }
+  }else{
+    g.fillStyle="rgba(163,230,53,.045)"; g.fillRect(x0,0,RTW-x0,RTH);
+  }
+  /* rejilla */
+  g.strokeStyle="rgba(91,114,156,.13)"; g.lineWidth=1;
+  for(var gi=1; gi<10; gi++){
+    var gx=padL+(RTW-padL-padR)*gi/10;
+    g.beginPath(); g.moveTo(gx,58); g.lineTo(gx,RTH-34); g.stroke();
+  }
+  /* eje z */
+  g.strokeStyle=COL_AXIS; g.lineWidth=1.4;
+  g.beginPath(); g.moveTo(padL-16,midY); g.lineTo(RTW-padR+14,midY); g.stroke();
+  g.fillStyle=COL_AXIS;
+  g.beginPath(); g.moveTo(RTW-padR+20,midY); g.lineTo(RTW-padR+8,midY-4.5);
+  g.lineTo(RTW-padR+8,midY+4.5); g.closePath(); g.fill();
+  g.fillStyle=COL_TXT; g.font="italic 600 15px 'IBM Plex Serif',serif";
+  g.fillText("z", RTW-padR+24, midY+5);
+  /* interfaz */
+  g.strokeStyle=COL_TOT; g.lineWidth=1.8; g.setLineDash([6,4]);
+  g.beginPath(); g.moveTo(x0,44); g.lineTo(x0,RTH-30); g.stroke(); g.setLineDash([]);
+  g.fillStyle=COL_TXT; g.font="600 12.5px 'IBM Plex Sans',sans-serif"; g.textAlign="center";
+  g.fillText("z = 0", x0, RTH-12); g.textAlign="left";
+  /* etiquetas de medios */
+  g.font="700 14px 'IBM Plex Sans',sans-serif"; g.fillStyle=COL_E;
+  g.fillText("Medio 1 · vacío/aire", padL-8, 24);
+  g.font="500 12.5px 'IBM Plex Sans',sans-serif"; g.fillStyle=COL_TXT;
+  g.fillText("εr1 = 1 · μr1 = 1 · η₁ = 376.73 Ω", padL-8, 42);
+  g.font="700 14px 'IBM Plex Sans',sans-serif";
+  g.fillStyle = rt.pec ? COL_REF : COL_S;
+  var m2 = rt.pec ? "Medio 2 · conductor perfecto (PEC)"
+                  : "Medio 2 · εr2 = "+rt.er.toFixed(2)+" · μr2 = "+rt.mur.toFixed(2);
+  g.textAlign="right"; g.fillText(m2, RTW-padR+16, 24);
+  g.font="500 12.5px 'IBM Plex Sans',sans-serif"; g.fillStyle=COL_TXT;
+  g.fillText(rt.pec ? "η₂ = 0 · E = 0 en su interior"
+                    : "η₂ = "+c.eta2.toFixed(2)+" Ω · v₂ = c/"+c.n.toFixed(2), RTW-padR+16, 42);
+  g.textAlign="left";
+  /* flechas de dirección */
+  g.font="700 13px 'IBM Plex Sans',sans-serif";
+  g.fillStyle=COL_E;  g.fillText("E_i →", padL-8, 64);
+  g.fillStyle=COL_REF; g.fillText("← E_r", x0-58, 64);
+  if(!rt.pec){ g.fillStyle=COL_S; g.fillText("E_t →", x0+14, 64); }
+
+  function plot(side, get, color, width, dash, alpha){
+    g.beginPath(); g.setLineDash(dash||[]);
+    g.strokeStyle=color; g.lineWidth=width; g.globalAlpha=alpha==null?1:alpha;
+    var N=260, i, q, x, y;
+    for(i=0;i<=N;i++){
+      if(side<0){ q=-1+i/N; x=x0+q*wL; } else { q=i/N; x=x0+q*wR; }
+      y=midY-get(q)*amp;
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+  }
+  var ph=rt.phase, G=c.Gamma, tau=c.tau;
+  function incE(q){ return Math.cos(ph-k1*q); }
+  function refE(q){ return G*Math.cos(ph+k1*q); }
+  function totE(q){ return incE(q)+refE(q); }
+  function incH(q){ return Math.cos(ph-k1*q); }
+  function refH(q){ return -G*Math.cos(ph+k1*q); }
+  function totH(q){ return incH(q)+refH(q); }
+  function traE(q){ return tau*Math.cos(ph-k2*q); }
+  function traH(q){ return (1-G)*Math.cos(ph-k2*q); }
+
+  /* envolvente de la onda parcialmente estacionaria (solo E o solo H) */
+  if(rt.showTot && rt.mode!=="both" && Math.abs(G)>0.001){
+    var sgn = rt.mode==="E" ? 1 : -1;
+    function env(q){ return Math.sqrt(1+G*G+sgn*2*G*Math.cos(2*k1*q)); }
+    plot(-1, env, COL_TOT, 1.1, [3,5], .35);
+    plot(-1, function(q){ return -env(q); }, COL_TOT, 1.1, [3,5], .35);
+  }
+  var fields = [];
+  if(rt.mode==="E" || rt.mode==="both") fields.push({inc:incE, ref:refE, tot:totE, tra:traE, dash:null});
+  if(rt.mode==="H" || rt.mode==="both") fields.push({inc:incH, ref:refH, tot:totH, tra:traH, dash: rt.mode==="both" ? [2,4] : null});
+  fields.forEach(function(fd){
+    if(rt.showComp){
+      plot(-1, fd.inc, COL_E, 1.9, fd.dash, .9);
+      if(Math.abs(G)>0.0005) plot(-1, fd.ref, COL_REF, 1.9, fd.dash || [7,4], .95);
+      if(!rt.pec) plot(1, fd.tra, COL_S, 2.2, fd.dash, .95);
+    }
+    if(rt.showTot) plot(-1, fd.tot, COL_TOT, 3, fd.dash, 1);
+  });
+  /* punto en la interfaz: continuidad */
+  if(rt.showTot && rt.mode!=="H"){
+    g.fillStyle=COL_TOT;
+    g.beginPath(); g.arc(x0, midY-tau*Math.cos(ph)*amp, 4.2, 0, 7); g.fill();
+  }
+}
+
+function fmtSigned(v, unit){
+  return (v<0?"−":"") + fmtEng(Math.abs(v), unit, 3);
+}
+function updateRT(){
+  var c = rtCalc();
+  $("rtErVal").textContent = rt.er.toFixed(2);
+  $("rtMurVal").textContent = rt.mur.toFixed(2);
+  $("rtEiVal").textContent = rt.Ei.toFixed(1)+" V/m";
+  $("rtFreqVal").textContent = fmtFreq(c.f);
+  $("rtSpeedVal").textContent = rt.speed.toFixed(1)+"×";
+  $("rtErRange").disabled = rt.pec;
+  $("rtMurRange").disabled = rt.pec;
+  $("rtEta1").textContent = c.eta1.toFixed(2)+" Ω";
+  $("rtEta2").innerHTML = rt.pec ? "0 Ω<small>conductor perfecto ideal</small>"
+                                 : c.eta2.toFixed(2)+" Ω";
+  $("rtGamma").textContent = (c.Gamma<0?"−":"")+Math.abs(c.Gamma).toFixed(3);
+  $("rtTau").textContent = c.tau.toFixed(3);
+  $("rtEr0").textContent = fmtSigned(c.Er,"V/m");
+  $("rtEt0").textContent = fmtEng(c.Et,"V/m",3);
+  $("rtR").textContent = (c.R*100).toFixed(1)+" %";
+  $("rtT").textContent = (c.T*100).toFixed(1)+" %";
+  $("rtV2").innerHTML = rt.pec ? "—<small>no hay transmisión</small>"
+    : fmtSci(c.v2,"m/s",3)+"<small>= c/"+c.n.toFixed(2)+"</small>";
+  $("rtLam0").textContent = fmtEng(c.lam0,"m",3);
+  $("rtLam2").innerHTML = rt.pec ? "—<small>no hay transmisión</small>"
+    : fmtEng(c.lam2,"m",3)+"<small>= λ₀/"+c.n.toFixed(2)+"</small>";
+  $("rtRoe").textContent = isFinite(c.roe) ? c.roe.toFixed(2) : "∞";
+  $("rtBeta1").textContent = fmtSci(c.beta1,"rad/m",3);
+  $("rtBeta2").textContent = rt.pec ? "—" : fmtSci(c.beta2,"rad/m",3);
+  $("rtHi0").textContent = fmtEng(c.Hi,"A/m",3);
+  $("rtHt0").innerHTML = fmtEng(c.Ht,"A/m",3) +
+    (rt.pec ? "<small>justo fuera del PEC</small>" : "");
+  /* barra de potencia */
+  var pr=$("rtPowerR"), pt=$("rtPowerT");
+  pr.style.width=(c.R*100)+"%"; pt.style.width=(c.T*100)+"%";
+  pr.textContent = c.R>0.07 ? "R = "+(c.R*100).toFixed(0)+" %" : "";
+  pt.textContent = c.T>0.07 ? "T = "+(c.T*100).toFixed(0)+" %" : "";
+  $("rtPowerBar").setAttribute("aria-label",
+    "Potencia reflejada "+(c.R*100).toFixed(1)+" por ciento, transmitida "+(c.T*100).toFixed(1)+" por ciento");
+  /* nota de fase */
+  var note;
+  if(rt.pec){
+    note="<b>Conductor perfecto:</b> Γ = −1 y τ<sub>E</sub> = 0. Toda la potencia se refleja, el E total en z = 0 es cero en todo instante y en el medio 1 queda una onda estacionaria pura (ROE = ∞).";
+  }else if(Math.abs(c.Gamma)<0.0005){
+    note="<b>Sin reflexión:</b> η<sub>2</sub> = η<sub>1</sub>, así que Γ = 0 y τ<sub>E</sub> = 1. Toda la potencia se transmite"+(c.n>1.001 ? ", aunque la onda igual se frena a v<sub>2</sub> = c/"+c.n.toFixed(2)+" y λ se acorta." : ": es como si la interfaz no existiera.");
+  }else if(c.Gamma<0){
+    note="<b>Γ negativo ("+(c.Gamma).toFixed(3).replace("-","−")+"): la reflejada vuelve invertida, con 180° de desfase.</b> E<sub>r0</sub> = "+fmtSigned(c.Er,"V/m")+" y en la interfaz E total = E<sub>i0</sub> + E<sub>r0</sub> = "+fmtEng(rt.Ei+c.Er,"V/m",3)+" = E<sub>t0</sub>, como exige la continuidad de E tangencial.";
+  }else{
+    note="<b>Γ positivo ("+c.Gamma.toFixed(3)+"): la reflejada conserva el signo de la incidente</b> (sin inversión de fase), porque η<sub>2</sub> &gt; η<sub>1</sub>. E<sub>t0</sub> = "+fmtEng(c.Et,"V/m",3)+(c.tau>1 ? " supera a E<sub>i0</sub> (τ<sub>E</sub> &gt; 1), pero la potencia transmitida sigue siendo T = "+(c.T*100).toFixed(1)+" %." : ".");
+  }
+  $("rtPhaseNote").innerHTML = note;
+  /* expresiones */
+  var omS=fmtSci(c.om,"",3).trim(), b1S=fmtSci(c.beta1,"",3).trim();
+  var eiS=fmtEng(rt.Ei,"",3).trim();
+  var erS=(c.Er<0?"−":"")+fmtEng(Math.abs(c.Er),"",3).trim();
+  var expr = "E<sub>i</sub>(z,t) = x̂ "+eiS+" cos("+omS+" t − "+b1S+" z) V/m &nbsp;(z &lt; 0)<br>"+
+             "E<sub>r</sub>(z,t) = x̂ "+erS+" cos("+omS+" t + "+b1S+" z) V/m &nbsp;(z &lt; 0)<br>";
+  if(rt.pec){
+    expr += "E<sub>t</sub> = 0 en el interior del PEC &nbsp;·&nbsp; E total en z = 0: 0 en todo instante";
+  }else{
+    expr += "E<sub>t</sub>(z,t) = x̂ "+fmtEng(c.Et,"",3).trim()+" cos("+omS+" t − "+fmtSci(c.beta2,"",3).trim()+" z) V/m &nbsp;(z &gt; 0)";
+  }
+  $("rtExpr").innerHTML = expr;
+  /* presets */
+  document.querySelectorAll("#rtPresets .chip").forEach(function(ch){
+    ch.setAttribute("aria-pressed", ch.dataset.case===rt.caseName ? "true" : "false");
+  });
+}
+
+var RT_CASES = {
+  ejercicio:   {er:9,    mur:1, pec:false, note:"Aire (medio 1) contra un dieléctrico con ε<sub>r2</sub> = 9 y μ<sub>r2</sub> = 1, sin pérdidas. η<sub>2</sub> = 125.58 Ω, Γ = −0.5, τ<sub>E</sub> = 0.5."},
+  sininterfaz: {er:1,    mur:1, pec:false, note:"ε<sub>r2</sub> = μ<sub>r2</sub> = 1: el medio 2 es idéntico al 1, η<sub>2</sub> = η<sub>1</sub>, Γ = 0 y todo se transmite sin cambios."},
+  vidrio:      {er:2.25, mur:1, pec:false, note:"Vidrio típico: ε<sub>r</sub> ≈ 2.25 (índice de refracción n ≈ 1.5). Se refleja solo el 4 % de la potencia: por eso una ventana deja pasar casi toda la luz."},
+  agua:       {er:81,   mur:1, pec:false, note:"Agua: ε<sub>r</sub> ≈ 81 a baja frecuencia (valor aproximado; baja y aparecen pérdidas a frecuencias de microondas). El contraste de impedancia es enorme: se refleja ≈ 64 % de la potencia."},
+  pec:         {er:9,    mur:1, pec:true,  note:"Conductor eléctrico perfecto ideal: η<sub>2</sub> = 0, Γ = −1, τ<sub>E</sub> = 0. Caso límite conceptual: en la práctica un buen metal se le acerca mucho."}
+};
+document.querySelectorAll("#rtPresets .chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    var cs = RT_CASES[ch.dataset.case];
+    rt.caseName = ch.dataset.case;
+    rt.er = cs.er; rt.mur = cs.mur; rt.pec = cs.pec;
+    $("rtErRange").value = Math.log10(cs.er);
+    $("rtMurRange").value = cs.mur;
+    $("rtCaseNote").innerHTML = cs.note;
+    updateRT();
+  });
+});
+$("rtErRange").addEventListener("input",function(){
+  rt.er = Math.pow(10, parseFloat(this.value)); rt.pec=false; rt.caseName="";
+  $("rtCaseNote").innerHTML = "Medio 2 personalizado, sin pérdidas. Mueve también μ<sub>r2</sub> y observa cómo Γ depende solo del cociente μ<sub>r2</sub>/ε<sub>r2</sub>.";
+  updateRT();
+});
+$("rtMurRange").addEventListener("input",function(){
+  rt.mur = parseFloat(this.value); rt.pec=false; rt.caseName="";
+  $("rtCaseNote").innerHTML = "Medio 2 personalizado, sin pérdidas. Si μ<sub>r2</sub> = ε<sub>r2</sub>, η<sub>2</sub> = η<sub>1</sub> y la reflexión desaparece aunque la velocidad cambie.";
+  updateRT();
+});
+$("rtEiRange").addEventListener("input",function(){ rt.Ei=parseFloat(this.value); updateRT(); });
+$("rtFreqRange").addEventListener("input",function(){ rt.logF=parseFloat(this.value); updateRT(); });
+$("rtSpeedRange").addEventListener("input",function(){ rt.speed=parseFloat(this.value); updateRT(); });
+function setRTMode(m){
+  rt.mode=m;
+  $("rtModeE").setAttribute("aria-pressed", m==="E"?"true":"false");
+  $("rtModeH").setAttribute("aria-pressed", m==="H"?"true":"false");
+  $("rtModeBoth").setAttribute("aria-pressed", m==="both"?"true":"false");
+}
+$("rtModeE").addEventListener("click",function(){setRTMode("E");});
+$("rtModeH").addEventListener("click",function(){setRTMode("H");});
+$("rtModeBoth").addEventListener("click",function(){setRTMode("both");});
+$("rtShowComp").addEventListener("click",function(){
+  rt.showComp=!rt.showComp; this.setAttribute("aria-pressed", rt.showComp?"true":"false");
+});
+$("rtShowTot").addEventListener("click",function(){
+  rt.showTot=!rt.showTot; this.setAttribute("aria-pressed", rt.showTot?"true":"false");
+});
+function setRTPlaying(p){
+  rt.playing=p;
+  $("rtPlayBtn").textContent = p ? "⏸ Pausar" : "▶ Reproducir";
+  $("rtPlayBtn").setAttribute("aria-pressed", p?"true":"false");
+}
+$("rtPlayBtn").addEventListener("click",function(){ setRTPlaying(!rt.playing); });
+
+/* mini-quiz de reflexión */
+var RTQUIZ=[
+ {q:"Una onda en el aire (η₁ = 376.73 Ω) incide normalmente sobre un dieléctrico con ε<sub>r2</sub> = 9, μ<sub>r2</sub> = 1. ¿Cuánto vale Γ?",
+  opts:["+0.5","−0.5","−0.25","0"], a:1,
+  why:"η₂ = η₀/√9 = 125.58 Ω. Γ = (125.58 − 376.73)/(125.58 + 376.73) = −0.5. El signo negativo indica inversión de fase de 180° en la reflejada."},
+ {q:"Si τ<sub>E</sub> = 0.5, ¿qué porcentaje de la potencia incidente se transmite (medios sin pérdidas)?",
+  opts:["25 %","50 %","75 %","100 %"], a:2,
+  why:"τ<sub>E</sub> es de amplitud, no de potencia. T = (η₁/η₂)|τ<sub>E</sub>|² = 3·0.25 = 75 %, que también sale de T = 1 − |Γ|² = 1 − 0.25."},
+ {q:"El medio 2 tiene ε<sub>r2</sub> = 4 y μ<sub>r2</sub> = 4. ¿Qué ocurre en la interfaz?",
+  opts:["Se refleja el 25 % de la potencia","Γ = −1, como un conductor perfecto","No hay reflexión: Γ = 0, pero la onda se frena a c/4","τ<sub>E</sub> = 2 y se duplica la potencia"], a:2,
+  why:"η₂ = η₀√(μ<sub>r2</sub>/ε<sub>r2</sub>) = η₀√(4/4) = η₁, así que Γ = 0 y τ<sub>E</sub> = 1. Pero n = √(ε<sub>r</sub>μ<sub>r</sub>) = 4: v₂ = c/4 y λ₂ = λ₀/4. Acoplamiento de impedancia no significa mismo medio."}
+];
+var rtAnswered=0, rtCorrect=0;
+function renderRTQuiz(){
+  rtAnswered=0; rtCorrect=0; updateRTScore();
+  var box=$("rtQuizBox"); box.innerHTML="";
+  RTQUIZ.forEach(function(item,qi){
+    var card=document.createElement("div"); card.className="quiz-q";
+    var html="<div class='qn'>REFLEXIÓN · PREGUNTA "+(qi+1)+" DE "+RTQUIZ.length+"</div><h3>"+item.q+"</h3><div class='opts'>";
+    item.opts.forEach(function(o,oi){
+      html+="<button class='opt' data-q='"+qi+"' data-o='"+oi+"'>"+String.fromCharCode(65+oi)+") "+o+"</button>";
+    });
+    html+="</div><div class='feedback' role='status'></div>";
+    card.innerHTML=html; box.appendChild(card);
+  });
+  box.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var qi=+btn.dataset.q, oi=+btn.dataset.o, item=RTQUIZ[qi];
+      var card=btn.closest(".quiz-q");
+      var opts=card.querySelectorAll(".opt");
+      opts.forEach(function(b){ b.disabled=true; });
+      opts[item.a].classList.add("correct");
+      var fb=card.querySelector(".feedback");
+      rtAnswered++;
+      if(oi===item.a){
+        rtCorrect++;
+        fb.className="feedback show ok";
+        fb.innerHTML="<b>Correcto.</b> "+item.why;
+      }else{
+        btn.classList.add("wrong");
+        fb.className="feedback show no";
+        fb.innerHTML="<b>No es esa.</b> "+item.why;
+      }
+      updateRTScore();
+    });
+  });
+}
+function updateRTScore(){
+  $("rtScore").textContent=rtCorrect+" / "+RTQUIZ.length;
+  var msg="";
+  if(rtAnswered===RTQUIZ.length){
+    msg = rtCorrect===RTQUIZ.length ? "— reflexión dominada."
+        : rtCorrect>=2 ? "— muy bien; revisa la explicación que fallaste."
+        : "— vuelve al simulador y prueba los casos límite.";
+  }
+  $("rtScoreMsg").textContent=msg;
+}
+$("rtResetQuiz").addEventListener("click",renderRTQuiz);
+renderRTQuiz();
+setRTPlaying(rt.playing);
+updateRT();
+
 /* ============ arranque ============ */
 resizeCanvas();
+resizeRTCanvas();
 setPlaying(state.playing);
 updateSim();
 requestAnimationFrame(frame);
+</script>
+<script>
+(function(){
+  var btn=document.getElementById("themeToggle");
+  function apply(t){
+    document.documentElement.setAttribute("data-theme",t);
+    if(btn) btn.textContent = t==="light" ? "Modo oscuro" : "Modo claro";
+    if(t==="light"){ COL_E="#0369a1"; COL_H="#be185d"; COL_S="#4d7c0f"; COL_AXIS="#7d93b5"; COL_TXT="#3d5478"; COL_TOT="#12233d"; if(typeof COL_REF!=="undefined") COL_REF="#b45309"; }
+    else { COL_E="#22d3ee"; COL_H="#f472b6"; COL_S="#a3e635"; COL_AXIS="#5b729c"; COL_TXT="#a3b6d4"; COL_TOT="#ffffff"; if(typeof COL_REF!=="undefined") COL_REF="#fbbf24"; }
+    try{ localStorage.setItem("tema-ondas",t); }catch(e){}
+  }
+  var saved=null; try{ saved=localStorage.getItem("tema-ondas"); }catch(e){}
+  var initial = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  apply(initial);
+  if(btn) btn.addEventListener("click",function(){
+    apply(document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light");
+  });
+})();
 </script>
 </body>
 </html>
