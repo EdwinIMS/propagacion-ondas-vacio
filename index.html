@@ -343,7 +343,7 @@ nav a.tab-activa{background:var(--e-dim);color:var(--e);font-weight:700}
 
     <canvas class="stage" id="stage" role="img" aria-label="Animación de una onda electromagnética plana: vectores de campo eléctrico en cian y campo magnético en rosa, perpendiculares entre sí, avanzando sobre el eje z"></canvas>
 
-    <p class="sim-note" id="simNote">Animación ralentizada y con la longitud de onda escalada para poder verla: la onda real viaja a c = 2.998×10⁸ m/s. La amplitud de <b>H</b> se dibuja a escala visual (sus unidades, A/m, no son comparables con los V/m de <b>E</b>).</p>
+    <p class="sim-note" id="simNote">Animación ralentizada y con la longitud de onda escalada para poder verla (al subir la frecuencia se ven más ciclos y oscila más rápido, como en la realidad): la onda real viaja a c = 2.998×10⁸ m/s. La amplitud de <b>H</b> se dibuja a escala visual (sus unidades, A/m, no son comparables con los V/m de <b>E</b>).</p>
 
     <div class="legend" style="margin-top:12px" aria-hidden="true">
       <span><i class="sw-e"></i>Campo eléctrico E</span>
@@ -844,9 +844,18 @@ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").ma
 function freq(){ return Math.pow(10, state.logF); }
 
 /* componentes normalizadas E/E0 y H/H0 en la posición visual u (0..1) */
-var CYCLES = 2.4;
+/* ciclos visibles según la frecuencia (escala logarítmica, esquemática):
+   a mayor f, λ más corta y más ciclos en pantalla; también oscila más rápido */
+function cyclesVis(){
+  var t=Math.max(0,Math.min(1,(state.logF-6)/13));
+  return 1.1 + t*4.4;
+}
+function phaseSpeedVis(){
+  var t=Math.max(0,Math.min(1,(state.logF-6)/13));
+  return 1.4 + t*3.4;
+}
 function fieldsAt(u){
-  var phi = state.phase - state.dir*2*Math.PI*CYCLES*u;
+  var phi = state.phase - state.dir*2*Math.PI*cyclesVis()*u;
   var ex=0, ey=0;
   if(state.pol==="x"){ ex = Math.cos(phi); }
   else if(state.pol==="y"){ ey = Math.cos(phi); }
@@ -1020,6 +1029,7 @@ function draw2D(){
     if(state.pol!=="x") curve(function(f){return f.ey;}, COL_E, circ);
   }
   /* marcador de fase: cresta de E (φ=0) */
+  var CYCLES=cyclesVis();
   var periodU = 1/CYCLES;
   var u0 = (state.phase/(state.dir*2*Math.PI*CYCLES)) % periodU;
   if(u0<0) u0+=periodU;
@@ -1060,7 +1070,7 @@ var lastT=null;
 function frame(ts){
   if(lastT==null) lastT=ts;
   var dt=Math.min(0.05,(ts-lastT)/1000); lastT=ts;
-  if(state.playing) state.phase += dt*2.6*state.speed;
+  if(state.playing) state.phase += dt*phaseSpeedVis()*state.speed;
   ctx.clearRect(0,0,CW,CH);
   if(state.view==="3d") draw3D(); else draw2D();
   drawRT(dt);
