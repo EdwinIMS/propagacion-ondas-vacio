@@ -283,6 +283,10 @@ footer p{margin:0}
   .stat{background:#fff;border-color:#bbb}
   .stat .v{color:#111}
 }
+
+/* ---------- pestañas tipo hojas ---------- */
+nav a.tab-activa{background:var(--e-dim);color:var(--e);font-weight:700}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -290,6 +294,7 @@ footer p{margin:0}
 <nav aria-label="Secciones">
   <div class="wrap">
     <a class="brand" href="#inicio">Ondas en el <span>vacío</span></a>
+    <a href="#inicio">Inicio</a>
     <a href="#simulador">Simulador</a>
     <a href="#reflexion">Reflexión</a>
     <a href="#teoria">Teoría</a>
@@ -1730,6 +1735,38 @@ requestAnimationFrame(frame);
   if(btn) btn.addEventListener("click",function(){
     apply(document.documentElement.getAttribute("data-theme")==="light" ? "dark" : "light");
   });
+})();
+</script>
+
+<script>
+(function(){
+  var header=document.querySelector("header");
+  var sections=Array.prototype.slice.call(document.querySelectorAll("section[id]"));
+  var links=Array.prototype.slice.call(document.querySelectorAll("nav a[href^='#']"));
+  var ids=["inicio"].concat(sections.map(function(x){return x.id;}));
+  function show(id){
+    if(ids.indexOf(id)<0) id="inicio";
+    if(header) header.hidden = id!=="inicio";
+    sections.forEach(function(sec){ sec.hidden = sec.id!==id; });
+    links.forEach(function(a){
+      var on=a.getAttribute("href")==="#"+id && !a.classList.contains("brand");
+      a.classList.toggle("tab-activa",on);
+      if(on) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo({top:0,behavior:"auto"});
+    window.dispatchEvent(new Event("resize"));
+  }
+  links.forEach(function(a){
+    a.addEventListener("click",function(ev){
+      ev.preventDefault();
+      var id=a.getAttribute("href").slice(1);
+      if(history.pushState) history.pushState(null,"","#"+id); else location.hash=id;
+      show(id);
+    });
+  });
+  window.addEventListener("hashchange",function(){ show(location.hash.slice(1)||"inicio"); });
+  window.addEventListener("popstate",function(){ show(location.hash.slice(1)||"inicio"); });
+  show(location.hash.slice(1)||"inicio");
 })();
 </script>
 </body>
