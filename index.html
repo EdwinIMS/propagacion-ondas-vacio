@@ -970,7 +970,7 @@ function draw3D(){
     ctx.fillText("S = E × H", padL, axisY+amp*1.18+22);
   }
   /* marcador λ */
-  var lamW = W/CYCLES, lamX = padL + W*0.30, lamY = axisY + amp*1.18 + (state.showS?34:16);
+  var lamW = W/cyclesVis(), lamX = padL + W*0.30, lamY = axisY + amp*1.18 + (state.showS?34:16);
   if(lamY < CH-14){
     ctx.strokeStyle=COL_TXT; ctx.lineWidth=1.3;
     ctx.beginPath();
